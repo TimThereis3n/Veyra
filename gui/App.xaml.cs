@@ -1,6 +1,7 @@
 global using static Mirror.UI;
 global using System.Windows.Media.Imaging;
 global using System.Windows.Input;
+using System.Reflection;
 using Microsoft.Win32;
 using System.Windows.Automation;
 using System.Windows.Controls.Primitives;
@@ -10,7 +11,8 @@ namespace Mirror;
 
 public partial class App : Application
 {
-    public static string Version => typeof(App).Assembly.GetName().Version!.ToString(3);
+    public static string Version { get; } = typeof(App).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
     public static bool Testing;
     public static Preferences Settings = null!;
     public static bool Dark;

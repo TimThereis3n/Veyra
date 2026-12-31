@@ -1,13 +1,14 @@
 ![Veyra，在 Windows 上投屏、操控和录制安卓手机画面](docs/media/hero-zh.png)
 
 <p align="center">
-  <a href="#下载"><img src="docs/media/windows.svg" alt="Veyra 1.0.0，适用于 Windows x64"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.1，适用于 Windows x64"></a>
   <a href="UPSTREAM.md"><img src="docs/media/engine.svg" alt="基于 scrcpy 5.2"></a>
   <a href="LICENSE"><img src="docs/media/license.svg" alt="Apache 2.0 许可证"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml"><img src="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml/badge.svg?branch=main" alt="Windows 构建状态"></a>
 </p>
 
 <p align="center">
-  <a href="#下载"><strong>↓ 获取 Windows 版</strong></a> · <a href="#快速上手">快速上手</a> · <a href="README.md">English</a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>↓ 下载 Windows 测试版</strong></a> · <a href="#快速上手">快速上手</a> · <a href="README.md">English</a>
 </p>
 
 **Veyra** 让你在 Windows 桌面上直接操作安卓手机。通过 USB 或无线网络连接，把投屏窗口贴靠在工作窗口旁，就能用鼠标和键盘操作手机。Veyra 基于 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2) 独立开发。
@@ -27,7 +28,9 @@
 
 ## 下载
 
-版本发布后，在 [**Releases**](https://github.com/TimThereis3n/Veyra/releases) → **Assets** 中选择 **`Veyra-1.0.0-win-x64.zip`**。便携包已包含 ADB、投屏引擎和 .NET 桌面运行时。只有自行编译时才需要下载源码包。
+[**Veyra-1.0.0-beta.1-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip) · [SHA-256 校验值](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip.sha256) · [测试版说明与源码](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1)
+
+便携包已包含 ADB、投屏引擎和 .NET 桌面运行时。Veyra 程序尚未签名，偶发断线仍在调查中。
 
 ## 快速上手
 

@@ -336,7 +336,7 @@ public partial class Main : Window
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Padding = new(0);
             var line = Box(null, active ? "Green" : "Side", 2, 0).WithHeight(20); if (!active) line.Opacity = 0;
             b.Content = Columns((3, line), (32, UI.Icon(icons[k], 19).Gap(11)), (0, Txt(titles[k], 14, null, active).Gap(13)),
-                (-1, Txt(k == 6 && tier == 2 ? "v" + App.Version : "", 13, "Muted").Gap(r: 12)));
+                (-1, Txt(k == 6 && tier == 2 ? (App.Version.Contains("-beta.") ? "β" + App.Version.Split(".")[^1] : "v" + App.Version) : "", 13, "Muted").Gap(r: 12)));
             if (Compact) { b.Content = UI.Icon(icons[k], 20); b.HorizontalContentAlignment = HorizontalAlignment.Center; }
             if (active) b.Bg("Sel").Fg("Green");
             if (k == 6) { b.VerticalAlignment = VerticalAlignment.Bottom; nav.Children.Add(b.Gap(Compact ? 7 : 10, 0, Compact ? 7 : 10, 8)); }

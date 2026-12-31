@@ -51,7 +51,7 @@ def collect():
 
 def check(files):
     version = re.search(rb'<Version>([^<]+)</Version>', files['gui/Veyra.csproj'])[1].decode()
-    if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-beta\.[1-9]\d*)?', version):
         raise ValueError('Unexpected version')
     for lang in ['README.md', 'README.zh-CN.md']:
         for base in ['', 'docs/portable/']:
@@ -72,6 +72,9 @@ def check(files):
             raise ValueError(name)
     if version.encode() not in files['docs/media/windows.svg'] or ('## ' + version).encode() not in files['CHANGELOG.md']:
         raise ValueError('Version metadata mismatch')
+    for marker in ('gui/Veyra.rc', 'gui/Checks.cs', 'gui/README.md'):
+        if version.encode() not in files[marker]:
+            raise ValueError('Version mismatch: ' + marker)
     return version
 
 

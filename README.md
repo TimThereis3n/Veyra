@@ -1,13 +1,14 @@
 ![Veyra — Mirror, control and record Android on Windows](docs/media/hero.png)
 
 <p align="center">
-  <a href="#download"><img src="docs/media/windows.svg" alt="Veyra 1.0.0 for Windows x64"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.1 for Windows x64"></a>
   <a href="UPSTREAM.md"><img src="docs/media/engine.svg" alt="Based on scrcpy 5.2"></a>
   <a href="LICENSE"><img src="docs/media/license.svg" alt="Apache 2.0 license"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml"><img src="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml/badge.svg?branch=main" alt="Windows build"></a>
 </p>
 
 <p align="center">
-  <a href="#download"><strong>↓ Get Veyra for Windows</strong></a> · <a href="#quick-start">Quick start</a> · <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>↓ Download Windows beta</strong></a> · <a href="#quick-start">Quick start</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 **Veyra** lets you use your Android phone from a Windows desktop. Connect over USB or Wi-Fi, snap the mirror beside your work and use your mouse and keyboard to control the phone. Veyra is an independent project built on [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2).
@@ -27,7 +28,9 @@
 
 ## Download
 
-Choose **`Veyra-1.0.0-win-x64.zip`** under [**Releases**](https://github.com/TimThereis3n/Veyra/releases) → **Assets** when the release is available. The source archive is for building Veyra. The portable ZIP includes ADB, the mirroring engine and the .NET desktop runtime.
+[**Veyra-1.0.0-beta.1-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip) · [SHA-256](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip.sha256) · [Beta notes and source](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1)
+
+This portable beta includes ADB, the mirroring engine and the .NET desktop runtime. The executables are unsigned. Intermittent disconnects are under investigation.
 
 ## Quick start
 

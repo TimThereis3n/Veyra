@@ -1,4 +1,4 @@
-# Veyra 1.0.0 for Windows
+# Veyra 1.0.0-beta.1 for Windows
 
 ![Veyra](docs/Veyra.png)
 
@@ -8,7 +8,7 @@ Mirror and control Android devices. Manage USB and paired Wi-Fi devices, save pr
 
 ## Run the portable edition
 
-1. Extract the entire Veyra-1.0.0-win-x64.zip archive to a writable folder. Keep the engine directory beside **Veyra.exe**.
+1. Extract the entire Veyra-1.0.0-beta.1-win-x64.zip archive to a writable folder. Keep the engine directory beside **Veyra.exe**.
 2. Run **Veyra.exe**. The .NET 10 desktop runtime, ADB and both clients are included. No runtime or engine download is needed. Windows may require a USB driver for your phone.
 3. Enable USB debugging and approve your own computer on the phone. Select the device and click **Mirror**. For Wi-Fi, pair the device first and use the connection port, not the pairing port.
 4. Select **Settings → Language** to change languages. If an old custom engine is configured, switch back to the bundled engine for enhanced controls.

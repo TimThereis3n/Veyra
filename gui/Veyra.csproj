@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Brand/Veyra.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.0.0-beta.1</Version>
     <AssemblyName>Veyra</AssemblyName>
     <RootNamespace>Mirror</RootNamespace>
     <Product>Veyra</Product>

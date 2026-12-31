@@ -84,7 +84,7 @@ static class Checks
         Expect(WirelessForm.ConnectError("already connected to 192.168.1.8:43333") == null &&
                WirelessForm.ConnectError("failed to authenticate") != null, "wireless results");
         var w = new Main();
-        Expect(w.Title == "Veyra" && w.Icon != null && App.Version == "1.0.0", "brand");
+        Expect(w.Title == "Veyra" && w.Icon != null && App.Version == "1.0.0-beta.1", "brand");
         Expect(w.selected!.Friendly == "My Pixel 9", "model label");
         w.Log("设备消息", "DEMO0001 192.0.2.2:12345", @"C:\Users\Private\video.mp4");
         w.Log("ERROR Private");

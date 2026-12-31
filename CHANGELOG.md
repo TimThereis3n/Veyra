@@ -1,8 +1,8 @@
 # Veyra changelog
 
-## 1.0.0 — release candidate
+## 1.0.0-beta.1 — first private prerelease
 
-First independent Veyra release for Windows x64, based on scrcpy 5.2.
+First Veyra beta for Windows x64, based on scrcpy 5.2.
 
 - Portable desktop app with a bundled .NET runtime, ADB and the standard and enhanced clients.
 - USB and paired Wi-Fi connections, named devices, profiles, recording and screenshots.

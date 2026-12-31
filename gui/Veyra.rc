@@ -6,6 +6,8 @@
 1 VERSIONINFO
 FILEVERSION 1,0,0,0
 PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x2L
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -16,8 +18,8 @@ BEGIN
       VALUE "LegalCopyright", "Romain Vimont, Genymobile"
       VALUE "OriginalFilename", "Veyra.Mirror.exe"
       VALUE "ProductName", "Veyra"
-      VALUE "FileVersion", "1.0.0"
-      VALUE "ProductVersion", "1.0.0"
+      VALUE "FileVersion", "1.0.0-beta.1"
+      VALUE "ProductVersion", "1.0.0-beta.1"
     END
   END
   BLOCK "VarFileInfo"

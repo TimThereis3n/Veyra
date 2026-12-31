@@ -1,4 +1,4 @@
-# Veyra 1.0.0 · Windows
+# Veyra 1.0.0-beta.1 · Windows
 
 独立、非官方的 Windows x64 衍生项目。解压整个发行包后双击 Veyra.exe。已包含 .NET 10、ADB 和投屏引擎，保留全部子目录。首次使用请通过 USB 授权或使用已经配对的设备。
 
