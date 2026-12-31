@@ -1,12 +1,14 @@
 # Contributing to Veyra
 
-Veyra is an independent Windows x64 derivative of scrcpy. English and Simplified Chinese reports are welcome. 欢迎用中文或英文反馈问题，提交前请去除私人信息。
+Veyra is an independent Windows x64 derivative of scrcpy. You can submit reports in English or Simplified Chinese.
+
+欢迎使用中文或英文反馈问题。请在提交前移除个人信息。
 
 ## Report a problem
 
-Search existing issues first. Choose the bug form for reproducible failures and the feature form for a proposed workflow. Include the Veyra version, Windows version and scale, Android version, transport and whether the bundled engine is in use. For disconnects, mention how long mirroring ran and whether ADB could still see the device.
+Search existing issues first. Choose the bug form for reproducible failures and the feature form for a proposed workflow. Include the Veyra version, Windows version and display scaling, Android version, connection type and whether the bundled engine is in use. For disconnects, mention how long mirroring ran and whether ADB could still see the device.
 
-Use **Logs → Copy safe log** and review the result. Remove serial numbers, addresses, local paths, account details and private screen content. Never attach raw settings, ADB keys or pairing codes. For sensitive reports follow [SECURITY.md](SECURITY.md).
+Select **Logs → Copy sanitized log** (**Copy safe log** in beta.1) and review the text before sharing. Remove serial numbers, addresses, local paths, account details and private screen content. Never attach raw settings, ADB keys or pairing codes. For sensitive reports follow [SECURITY.md](SECURITY.md).
 
 ## Submit a change
 
@@ -20,7 +22,7 @@ python -B tools/preflight.py
 pwsh -NoProfile -File ./build.ps1
 ```
 
-The build checks native rendering and input, cross-process movement, the offline GUI and package integrity. It does not exercise a real Android device. For changes to streaming, controls or recording, report the USB or Wi-Fi tests performed.
+The build checks native rendering and input, cross-process movement, the offline GUI and package integrity. The GUI tests use a simulated device. For changes to streaming, controls or recording, report the USB or Wi-Fi tests performed.
 
 ## Upstream and licensing
 

@@ -48,7 +48,7 @@ public partial class Main
             if (Compact) info.Children.Add(Txt("●  " + T(d.Status), 12, d.Ready ? "Green" : "Error").Gap(t: 3)); else name.Children.Add(Txt("●  " + T(d.Status), 13, d.Ready ? "Green" : "Error").Gap(10));
             var meta = H(Txt("Android " + d.Version, 13, "Muted"), Txt("   |   ", 13, "Muted"), UI.Icon(d.Link == "USB" ? "usb" : "wifi", 16), Txt(" " + T(d.Link), 13, "Muted"));
             if (!string.IsNullOrEmpty(d.Battery)) { meta.Children.Add(Txt("   |   ", 13, "Muted")); meta.Children.Add(UI.Icon("bat", 17)); meta.Children.Add(Txt(" " + d.Battery + "%", 13, "Muted")); }
-            info.Children.Add(d.Ready ? meta.Gap(t: 7, b: 4) : Txt(d.State == "unauthorized" ? "请解锁手机并允许 USB 调试" : "请重新连接设备或检查调试授权", 13, "Muted").Gap(t: 6));
+            info.Children.Add(d.Ready ? meta.Gap(t: 7, b: 4) : Txt(d.State == "unauthorized" ? "请解锁手机并允许 USB 调试" : "请重新连接设备，或在手机上检查调试授权", 13, "Muted").Gap(t: 6));
             var sn = Txt("SN  " + d.Serial, 13, "Muted"); sn.FontFamily = new("Consolas"); sn.MaxWidth = Compact ? 164 : 220; sn.ToolTip = d.Serial;
             var c = Btn("", "copy", () => Copy(d.Serial), true, "复制序列号").WithHeight(22); c.Padding = new(6, 0, 6, 0); c.Content = UI.Icon("copy", 14);
             info.Children.Add(H(sn, c));
@@ -111,14 +111,14 @@ public partial class Main
             var source = engine;
             string result;
             try { result = await source.Adb("connect", addr); }
-            catch (TimeoutException) { throw new Exception("连接超时，请刷新地址并检查无线网络"); }
+            catch (TimeoutException) { throw new Exception("连接超时，请核对设备地址并检查 Wi-Fi 连接"); }
             catch (IOException ex) { result = ex.Message; }
             Log("设备消息", addr, result);
             string? error = WirelessForm.ConnectError(result);
             if (error != null) throw new Exception(error);
             var target = await Connection.ReadStable(addr, () => source.Adb("devices", "-l"), Connection.Record, Task.Delay);
             var online = target.FirstOrDefault(d => d.Serial == addr && d.Ready);
-            if (online == null) throw new Exception("连接尚未就绪，请检查手机授权后刷新");
+            if (online == null) throw new Exception("请在手机上确认调试授权，然后刷新设备列表");
             if (closed || source != engine || !form.Body.IsLoaded) return true;
             devices = target;
             selected = online;
@@ -149,7 +149,7 @@ public partial class Main
         try
         {
             var files = Directory.Exists(s.Folder) ? new DirectoryInfo(s.Folder).EnumerateFiles().Where(f => (f.Name.StartsWith("Veyra_", StringComparison.OrdinalIgnoreCase) || f.Name.StartsWith("scrcpy_", StringComparison.OrdinalIgnoreCase)) && f.Extension is ".mkv" or ".mp4" or ".png").OrderByDescending(f => f.LastWriteTime).Take(30).ToList() : [];
-            if (files.Count == 0) Add(Txt("尚无录制或截图。连接设备后，点击下方「录制投屏」开始。", 14, "Muted"));
+            if (files.Count == 0) Add(Txt("暂无录制视频或截图。连接设备后，点击“录制投屏”即可开始录制。", 14, "Muted"));
             foreach (var f in files) Add(Columns((0, Txt(f.Name)), (-1, Txt($"{f.Length / 1048576d:F1} MB", 13, "Muted"))).WithHeight(38));
         }
         catch (Exception e) { Error(e.Message); }
@@ -190,7 +190,7 @@ public partial class Main
         {
             var a = pair.Split('|'); Add(Columns((0, Txt(a[0])), (-1, Txt(a[1], 14, "Green", true))).WithHeight(48)); Add(Rule());
         }
-        Add(Txt("在投屏窗口使用左 Alt 键。主窗口按 F5 刷新设备。", 13, "Muted").Gap(t: 12));
+        Add(Txt("投屏快捷键使用左 Alt 键。在主窗口按 F5 可刷新设备列表。", 13, "Muted").Gap(t: 12));
     }
     void Options()
     {

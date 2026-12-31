@@ -40,6 +40,11 @@ def collect():
                     'settings.json', 'local.properties', 'adbkey', 'adbkey.pub') or name.startswith('.env'):
                 raise ValueError('Review unexpected file: ' + rel)
             data = path.read_bytes()
+            if path.suffix not in {'.png', '.ico', '.jpg', '.gif', '.jar'}:
+                try:
+                    data.decode('utf-8')
+                except UnicodeDecodeError as exc:
+                    raise ValueError(f'Invalid UTF-8 in {rel} at byte {exc.start}') from exc
             if SECRET.search(data) or PRIVATE.search(data):
                 raise ValueError('Review possible sensitive data: ' + rel)
             if path.suffix == '.jar' and (rel != 'gradle/wrapper/gradle-wrapper.jar' or

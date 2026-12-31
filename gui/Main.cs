@@ -85,7 +85,7 @@ public partial class Main : Window
             if (!RestoreBounds.IsEmpty) { s.Width = RestoreBounds.Width; s.Height = RestoreBounds.Height; s.Left = RestoreBounds.Left; s.Top = RestoreBounds.Top; }
             if (closed && sessions.Count > 0)
             {
-                e.Cancel = !Confirm(this, "正在等待投屏退出。仅关闭管理窗口并保留未退出的投屏？", "退出 Veyra");
+                e.Cancel = !Confirm(this, "部分投屏尚未结束。是否关闭管理窗口，让这些投屏继续运行？", "退出 Veyra");
                 return;
             }
             if (sessions.Count > 0 && !Confirm(this, "关闭将结束所有投屏和录制。继续吗？", "退出 Veyra")) { e.Cancel = true; return; }
@@ -93,7 +93,7 @@ public partial class Main : Window
             if (sessions.Count > 0)
             {
                 e.Cancel = true;
-                Notice("正在结束会话并保存录制…");
+                Notice("正在结束投屏并保存录制…");
             }
             foreach (var session in sessions.Values.ToArray()) session.Stop();
             Save();

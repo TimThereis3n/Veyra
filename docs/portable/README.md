@@ -4,23 +4,35 @@
 
 [简体中文](README.zh-CN.md) · **Unofficial Windows x64 derivative of [scrcpy](https://github.com/Genymobile/scrcpy) 5.2**
 
-Mirror and control Android devices. Manage USB and paired Wi-Fi devices, save profiles, record video, tune preview colors and scroll with simulated touch gestures. Windows snapping, collapsible controls, light and dark themes, English and Simplified Chinese are supported.
+Mirror and control Android devices over USB or paired Wi-Fi. Veyra supports Windows snapping, a collapsible toolbar, saved profiles, recording, light and dark themes, English and Simplified Chinese.
 
 ## Run the portable edition
 
-1. Extract the entire Veyra-1.0.0-beta.1-win-x64.zip archive to a writable folder. Keep the engine directory beside **Veyra.exe**.
-2. Run **Veyra.exe**. The .NET 10 desktop runtime, ADB and both clients are included. No runtime or engine download is needed. Windows may require a USB driver for your phone.
-3. Enable USB debugging and approve your own computer on the phone. Select the device and click **Mirror**. For Wi-Fi, pair the device first and use the connection port, not the pairing port.
-4. Select **Settings → Language** to change languages. If an old custom engine is configured, switch back to the bundled engine for enhanced controls.
+1. Extract `Veyra-1.0.0-beta.1-win-x64.zip` to a writable folder. Keep all subfolders in place and run **Veyra.exe**.
+2. Enable USB debugging on your phone. Connect a USB data cable and approve the request if you trust this computer. Some phones require a Windows USB driver.
+3. In **Devices**, select your phone and click **Mirror** or **Record**.
 
-On first use, existing scrcpy GUI preferences and the recordings folder are reused if available. Settings and connection diagnostics use %LOCALAPPDATA%\Veyra. Share **Copy safe log** for support. Raw logs can include IPs, file paths and device identifiers. Protected screens may appear black. Unlock on your phone.
+To connect over Wi-Fi, pair the phone with ADB first. Open **Connect via Wi-Fi** and select a discovered address or enter the IP address and connection port from the main **Wireless debugging** screen. The pairing dialog uses a separate port.
 
-## Picture modes
+The ZIP includes the .NET 10 Desktop Runtime, ADB, the original scrcpy client and the enhanced Veyra client. To change the interface language, open **Settings → Language**.
 
-Choose Mirroring → Live picture controls, or More → Picture mode on the floating toolbar. Standard, Low blue light, Eye comfort, Night, Paper and Vivid adjust the desktop preview. Custom recalls your last manual values. Phone and recording colors stay unchanged.
+## Picture and mouse controls
 
-## Build and attribution
+Open **Mirroring → Live picture controls** or select **More actions → Picture mode** on the floating toolbar. Choose Standard, Low blue light, Eye comfort, Night, Paper or Vivid. Select Custom to restore your last manual adjustments.
 
-See [upstream sources](https://github.com/Genymobile/scrcpy/tree/v5.2) for the original engine. For this GUI use `pwsh -File ./build.ps1` as described in `docs/building.md`. Source and release archives serve different purposes. For normal use choose the Windows x64 archive.
+Changes apply immediately to all mirror windows. Colors on your phone and in recordings stay the same.
 
-Thanks to Romain Vimont, Genymobile and all scrcpy contributors. The upstream project does not publish or endorse this build. Our GUI and client changes are distributed under [Apache-2.0](LICENSE). See [upstream changes](UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Smart touch converts mouse wheel movements into swipes at the pointer. If Smart touch or live picture controls are unavailable, stop all sessions and select the bundled `scrcpy-win64-v5.2` folder in **Settings**.
+
+## Settings and troubleshooting
+
+- If Veyra has no settings file yet, it tries to import your previous scrcpy GUI settings, including the recordings folder. Open **Recordings** to check the folder location.
+- Veyra stores settings and connection diagnostics in `%LOCALAPPDATA%\Veyra`.
+- If the mirror goes black when the phone locks, unlock your phone directly. Certain apps also restrict screen capture.
+- We are investigating intermittent disconnects. Note the connection type and session duration. Select **Logs → Copy sanitized log** and review the text before sharing. Raw logs can contain IP addresses, file paths and device IDs.
+
+## Source and license
+
+To build Veyra, run `pwsh -File ./build.ps1` from the source tree as described in `docs/building.md`. See the [scrcpy sources](https://github.com/Genymobile/scrcpy/tree/v5.2) for the original engine.
+
+Thanks to Romain Vimont, Genymobile and all scrcpy contributors. The upstream project does not publish or endorse this build. The GUI and client changes use the [Apache 2.0 license](LICENSE). See [upstream changes](UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).

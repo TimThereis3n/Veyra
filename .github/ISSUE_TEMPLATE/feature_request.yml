@@ -6,13 +6,13 @@ body:
     id: task
     attributes:
       label: What are you trying to do? / 你希望完成什么操作？
-      description: Describe the current workflow and its limitations. 请描述现有操作及遇到的限制。
+      description: What steps do you follow today? Where do you run into difficulty? 请说明目前的操作步骤和遇到的困难。
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed behavior and alternatives / 建议的行为及替代方案
+      label: How should Veyra handle this task? / 你希望 Veyra 如何处理这项任务？
       description: Remove private content from any screenshots. 附图前请遮盖个人信息。
     validations:
       required: true

@@ -17,7 +17,7 @@ internal sealed class WirelessForm
     {
         engine = source;
         refresh = Btn("刷新", "refresh", async () => await Discover());
-        var note = Txt("也可输入手机「无线调试」主页的 IP 地址和端口。请勿使用配对码弹窗里的端口。", 13, "Muted");
+        var note = Txt("也可输入手机“无线调试”主页显示的 IP 地址和端口。配对码弹窗中的端口仅用于配对。", 13, "Muted");
         note.TextWrapping = TextWrapping.Wrap;
         status.TextWrapping = TextWrapping.Wrap;
         Label(address, "连接地址");
@@ -50,10 +50,10 @@ internal sealed class WirelessForm
         var s = text.Trim().ToLowerInvariant();
         if (s.StartsWith("connected to ") || s.StartsWith("already connected to ")) return null;
         if (s.Contains("authenticat") || s.Contains("unauthorized"))
-            return "设备未授权，请先使用 ADB 配对，再连接无线调试主页的地址";
-        if (s.Contains("refused") || s.Contains("10061")) return "连接被拒绝，请检查无线调试是否开启并刷新端口";
+            return "设备未授权。请先通过 ADB 配对，再使用“无线调试”主页显示的地址连接";
+        if (s.Contains("refused") || s.Contains("10061")) return "连接被拒绝，请确认已开启无线调试并核对手机上的端口";
         if (s.Contains("timed out") || s.Contains("10060") || s.Contains("unreachable"))
-            return "连接超时，请刷新地址并检查无线网络";
+            return "连接超时，请核对设备地址并检查 Wi-Fi 连接";
         return "无线连接失败，请核对手机地址或从上方选择设备";
     }
 

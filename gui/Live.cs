@@ -86,8 +86,8 @@ public partial class Main
     internal void LiveControls()
     {
         Heading("实时画面调节");
-        var explanation = Txt(engine.Enhanced || App.Testing ? "仅影响电脑显示，所有投屏窗口即时生效。" :
-            "当前引擎不支持实时画面调节和智能触控。请在设置中选择随附的投屏引擎目录。", 13, "Muted");
+        var explanation = Txt(engine.Enhanced || App.Testing ? "调节结果即时应用于电脑上的所有投屏窗口。手机屏幕和录制视频的色彩保持不变。" :
+            "当前引擎不支持实时画面调节和智能触控。请在设置中选择 Veyra 自带的投屏引擎目录。", 13, "Muted");
         explanation.TextWrapping = TextWrapping.Wrap;
         Add(explanation.Gap(b: 10));
         if (!engine.Enhanced && !App.Testing) return;

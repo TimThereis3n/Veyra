@@ -1,10 +1,10 @@
 name: Report a bug / 报告问题
-description: Reproduce an issue in Veyra for Windows / 反馈可复现的问题
+description: Report a reproducible issue in Veyra for Windows / 反馈可复现的问题
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
-      value: "Public report. Remove personal data. For vulnerabilities see SECURITY.md. 公开反馈请先脱敏，安全漏洞请参阅 SECURITY.md。"
+      value: "This report is public. Remove personal information before posting. See SECURITY.md for private vulnerability reports. 此报告将公开显示，请在提交前移除个人信息。安全漏洞请按 SECURITY.md 中的说明私下报告。"
   - type: input
     id: environment
     attributes:
@@ -16,19 +16,19 @@ body:
     id: transport
     attributes:
       label: Connection / 连接方式
-      options: ["USB", "Wi-Fi", "Both / 两者", "Not applicable / 无关"]
+      options: ["USB", "Wi-Fi", "Both / 两者", "Not applicable / 不适用"]
     validations:
       required: true
   - type: textarea
     id: repro
     attributes:
       label: Steps, expected and actual results / 步骤、期望和实际结果
-      description: For disconnects include elapsed time and whether the phone stayed visible. 断线时请注明持续时间及设备是否仍在列表中。
+      description: For disconnects, include how long mirroring ran and whether the device remained in the list. 如遇断线，请注明断开前的投屏时长，以及设备是否仍在列表中。
     validations:
       required: true
   - type: textarea
     id: log
     attributes:
       label: Optional sanitized log / 可选脱敏日志
-      description: Use Logs → Copy safe log. Review it before posting. 仅使用运行日志中的「复制脱敏日志」，发布前再次核对。
+      description: Select Logs → Copy sanitized log (Copy safe log in beta.1). Review the text before sharing. 请在“运行日志”中点击“复制脱敏日志”，检查内容后再提交。
       render: text

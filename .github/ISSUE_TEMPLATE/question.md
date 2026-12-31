@@ -1,9 +1,11 @@
 ---
-name: Question / Ê¹ÓÃÎÊÌâ
-about: Ask about Veyra for Windows / ×ÉÑ¯Ê¹ÓÃ·½·¨
+name: Question / ä½¿ç”¨å’¨è¯¢
+about: Ask how to use Veyra for Windows / å’¨è¯¢ Veyra çš„ä½¿ç”¨æ–¹æ³•
 title: "[Question] "
 ---
 
-What are you trying to do, and which steps have you tried? / ÄãÏ£ÍûÍê³ÉÊ²Ã´²Ù×÷£¿ÒÑ³¢ÊÔÄÄĞ©²½Öè£¿
+What are you trying to do, and which steps have you tried? / ä½ å¸Œæœ›å®Œæˆä»€ä¹ˆæ“ä½œï¼Ÿå·²å°è¯•å“ªäº›æ­¥éª¤ï¼Ÿ
 
-Remove private details. For vulnerabilities, follow SECURITY.md. / ÇëÈ¥³ıÒşË½ĞÅÏ¢£¬°²È«ÎÊÌâÇë²ÎÔÄ SECURITY.md¡£
+Remove personal information before posting. Report vulnerabilities privately as described in [SECURITY.md](https://github.com/TimThereis3n/Veyra/blob/main/SECURITY.md).
+
+å‘å¸ƒå‰è¯·ç§»é™¤ä¸ªäººä¿¡æ¯ã€‚å¦‚éœ€æŠ¥å‘Šå®‰å…¨æ¼æ´ï¼Œè¯·æŒ‰ SECURITY.md ä¸­çš„è¯´æ˜ç§ä¸‹è”ç³»ç»´æŠ¤è€…ã€‚

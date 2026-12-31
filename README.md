@@ -1,4 +1,4 @@
-![Veyra — Mirror, control and record Android on Windows](docs/media/hero.png)
+![Veyra for Windows (Android mirroring, control and recording)](docs/media/hero.png)
 
 <p align="center">
   <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.1 for Windows x64"></a>
@@ -9,79 +9,94 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>↓ Download Windows beta</strong></a> · <a href="#quick-start">Quick start</a> · <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>Download Windows beta</strong></a> · <a href="#quick-start">Quick start</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-**Veyra** lets you use your Android phone from a Windows desktop. Connect over USB or Wi-Fi, snap the mirror beside your work and use your mouse and keyboard to control the phone. Veyra is an independent project built on [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2).
+**Veyra** is an independent Windows app for mirroring and controlling Android devices, built on [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2). Connect over USB or Wi-Fi to control your phone with a keyboard and mouse, record the screen and adjust the picture on your desktop.
 
-![Veyra device manager in light and dark themes, with a USB mirror running](docs/media/themes.png)
+![Veyra device manager in light and dark themes during a USB session](docs/media/themes.png)
 
-## While you mirror
+## Features
 
-- **Keep the screen clear.** Dock the toolbar on any edge. Hide it while watching a video, then click the teal line to bring it back.
-- **Scroll with your mouse.** Smart touch turns wheel input into swipes that start under the pointer. Place it over a list or a comment panel to scroll there.
-- **Adjust the desktop preview.** Try Paper for reading or Night for a dimmer view. Your phone and recordings keep their original colors.
-- **Reuse a setup.** Save resolution, frame rate and bit rate in a profile. Choose **Record** to capture a session.
+- **Floating toolbar.** Dock the toolbar on any edge of the mirror window. When the toolbar is collapsed, click the teal line to expand it.
+- **Smart touch.** Veyra converts mouse wheel movements into swipes that start at the pointer. Position the pointer over a feed, product list or comment panel to scroll through it.
+- **Live picture controls.** Adjust brightness, contrast, saturation and warmth, or switch between presets such as Low blue light, Eye comfort, Paper and Night.
+- **Profiles.** Save the resolution limit, frame rate limit, video bit rate and codec for each setup.
 
-![Illustration of the toolbar expanding from the edge and the preview switching between Standard, Paper and Night](docs/media/controls.gif)
+Picture adjustments apply immediately to all mirror windows on your PC. Your phone screen and recordings retain their original colors.
 
-*Illustration of the floating toolbar and picture modes. The phone wallpaper is a mockup.*
+![Toolbar animation and a comparison of Standard, Paper and Night modes](docs/media/controls.gif)
+
+*This animation illustrates the controls using a mock phone wallpaper.*
 
 ## Download
 
 [**Veyra-1.0.0-beta.1-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip) · [SHA-256](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip.sha256) · [Beta notes and source](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1)
 
-This portable beta includes ADB, the mirroring engine and the .NET desktop runtime. The executables are unsigned. Intermittent disconnects are under investigation.
+The portable ZIP includes ADB, the mirroring engine and the .NET Desktop Runtime. The Veyra executables in this beta are unsigned. We are investigating intermittent disconnects.
 
 ## Quick start
 
-1. Extract the **entire ZIP** to a writable folder. Keep the engine folder beside **Veyra.exe** and open the app.
-2. Enable **USB debugging** on your phone. Connect a USB data cable and authorize your computer on the phone.
-3. In **Devices**, select your phone and click **Mirror**.
+1. Extract the entire ZIP to a writable folder. Keep all subfolders in place and run **Veyra.exe**.
+2. Enable **USB debugging** on your phone and connect it with a USB data cable. Approve the debugging request on your phone if you trust the computer.
+3. In **Devices**, select your phone and click **Mirror**. To record the session from the start, click **Record** instead.
 
-**Prefer Wi-Fi?** Pair the phone with ADB first. Open **Connect via Wi-Fi** and enter the IP address and connection port from the main Wireless debugging screen. The pairing dialog uses a different port.
+### Wi-Fi connection
 
-### Find a control
+Enable **Wireless debugging** on your phone and pair it with ADB before the first connection. In **Connect via Wi-Fi**, select a discovered address or enter the IP address and connection port from the main **Wireless debugging** screen.
+
+The pairing dialog shows a separate port for pairing. Check the connection port again after you restart wireless debugging.
+
+### Quick reference
 
 | Task | Where to go |
 | --- | --- |
 | Switch picture modes | Floating toolbar → More actions → Picture mode |
-| Edit brightness, contrast, saturation or warmth | Mirroring → Live picture controls |
-| Switch between simulated swipes and native scrolling | Mirroring → Mouse wheel |
+| Adjust brightness, contrast, saturation or warmth | Mirroring → Live picture controls |
+| Switch between Smart touch and Native wheel | Mirroring → Mouse wheel |
 | Find videos and screenshots | Recordings |
 | Change language | Settings → Language |
 
 ## Troubleshooting
 
 <details>
-<summary>My phone does not appear, or the connection drops</summary>
+<summary>My phone doesn't appear or the connection drops</summary>
 
-Check that the cable carries data, approve the debugging prompt and refresh **Devices**. Some phones need a Windows USB driver. For a dropped connection, open **Logs** and use **Copy safe log** before sharing. Raw logs can contain device identifiers, addresses and local paths.
+For USB connections, check that the cable supports data transfer, approve the debugging prompt on your phone and refresh **Devices**. Some phones require a Windows USB driver from the manufacturer.
 
-</details>
-
-<details>
-<summary>The mirror goes black on the lock screen</summary>
-
-Unlock the phone on the device. Android can hide protected content from screen capture.
+If the connection drops, note the connection type, how long the session ran and whether the device still appears in the list. In **Logs**, select **Copy sanitized log** (**Copy safe log** in beta.1). Review the text before sharing it. Raw logs can contain device IDs, IP addresses and local paths.
 
 </details>
 
 <details>
-<summary>Where did my settings go after upgrading?</summary>
+<summary>The mirror goes black on the lock screen or in certain apps</summary>
 
-Veyra imports previous scrcpy GUI preferences on first use, including the recordings folder. New settings and diagnostics live in <code>%LOCALAPPDATA%\Veyra</code>. If picture controls are unavailable, select the bundled engine in Settings.
+Some phones hide the lock screen during mirroring. Unlock your phone directly. Apps can also restrict screen capture, so protected content may appear black.
+
+</details>
+
+<details>
+<summary>Where are my settings and recordings after an upgrade?</summary>
+
+If Veyra has no settings file yet, it tries to import your previous scrcpy GUI settings, including the recordings folder. Open **Recordings** to check the folder location. Veyra stores settings and connection diagnostics in <code>%LOCALAPPDATA%\Veyra</code>.
+
+</details>
+
+<details>
+<summary>Why are live picture controls or Smart touch unavailable?</summary>
+
+Both features require the enhanced client. If you selected an external engine, stop all sessions and select the bundled <code>scrcpy-win64-v5.2</code> folder in **Settings**.
 
 </details>
 
 ## Build and contribute
 
-Follow the [Windows build guide](docs/building.md) to compile and run the checks. For a bug report, include the Windows and Android versions, connection type, steps to reproduce and a sanitized log. For a code change, describe the affected behavior and how you tested it.
+Follow the [Windows build guide](docs/building.md) to compile Veyra and run the tests. When reporting a bug, include your Windows and Android versions, connection type, steps to reproduce and a sanitized log. For pull requests, describe the change and how you tested it.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 
 ## Credits and license
 
-Thanks to Romain Vimont, Genymobile and the [scrcpy contributors](https://github.com/Genymobile/scrcpy). This independently maintained Windows edition is unofficial and has no upstream endorsement.
+Thanks to Romain Vimont, Genymobile and the [scrcpy contributors](https://github.com/Genymobile/scrcpy). Veyra is an unofficial Windows edition of scrcpy, maintained independently and without upstream endorsement.
 
 [Apache 2.0](LICENSE) · [Upstream changes](UPSTREAM.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

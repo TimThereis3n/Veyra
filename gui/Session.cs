@@ -7,7 +7,7 @@ public partial class Main
     void LaunchOrStop(bool recording)
     {
         if (BlockLeaving()) return;
-        if (Active != null) { Active.Stop(); Notice("正在结束会话…"); return; }
+        if (Active != null) { Active.Stop(); Notice("正在结束投屏…"); return; }
         if (selected?.Ready == true) StartSession(selected, P with { }, recording);
     }
     void StartSession(Device d, Profile profile, bool recording, Native.Rect? place = null, Profile? fallback = null)
@@ -36,7 +36,7 @@ public partial class Main
         {
             if (s.Current == profile) { s.Current = old; Save(); }
             StartSession(device, old, false, session.Place);
-            Error("新配置启动失败，已尝试恢复原配置");
+            Error("使用新配置投屏失败，已尝试恢复之前的配置");
         }
         else if (code != 0)
         {
@@ -78,7 +78,7 @@ public static class Native
     public static void Shortcut(nint h, byte key, byte scan, bool shift = false)
     {
         if (GetForegroundWindow() != h || GetAsyncKeyState(18) < 0 || GetAsyncKeyState(17) < 0 || GetAsyncKeyState(16) < 0)
-            throw new InvalidOperationException("请先选中投屏窗口并松开修饰键");
+            throw new InvalidOperationException("请点击投屏窗口，并松开 Ctrl、Alt 等修饰键");
         keybd_event(0xA4, 0x38, 0, 0);
         if (shift) keybd_event(0xA0, 0x2a, 0, 0);
         try { if (GetForegroundWindow() == h) { keybd_event(key, scan, 0, 0); keybd_event(key, scan, 2, 0); } }
@@ -505,7 +505,7 @@ public sealed partial class Session(Main main, Device device, Profile profile, E
         Tool("rec", "录制", () =>
         {
             if (main.BlockLeaving()) { main.Activate(); return; }
-            if (Confirm(window, "切换录制将重新投屏，画面会短暂中断。继续吗？", "录制")) Restart(null, !recording);
+            if (Confirm(window, "开始或停止录制时需要重新投屏，画面会短暂中断。是否继续？", "录制")) Restart(null, !recording);
         });
         Line();
         void Key(string icon, string tip, int key) => Tool(icon, tip, async () =>

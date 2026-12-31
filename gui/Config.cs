@@ -98,14 +98,14 @@ public partial class Main
         var target = editingSession;
         if (commit && target == Active && target != null && (target.Recording || target.Busy))
         {
-            Error("当前会话暂时无法应用，请取消或稍后再试"); return;
+            Error("暂时无法应用更改，请取消或稍后重试"); return;
         }
         draft = original = null; editingSession = null;
         if (commit)
         {
             s.Current = next with { }; Save();
             if (target != null && target == Active) target.Restart(next, false);
-            else Notice("投屏已结束，配置将在下次启动时生效");
+            else Notice("投屏已结束，配置将在下次投屏时生效");
         }
         Render(1);
     }
@@ -145,8 +145,8 @@ public partial class Main
         }
         if (a != null || draft != null)
         {
-            string note = draft != null ? (a == null ? "会话已结束，应用后下次生效" : "应用更改后将重新投屏") :
-                a!.Recording ? "录制中，结束录制后可修改配置" : a.Busy ? "投屏正在切换…" : "正在投屏，修改参数需要重新投屏";
+            string note = draft != null ? (a == null ? "投屏已结束，应用更改后下次投屏时生效" : "应用后将重新投屏") :
+                a!.Recording ? "停止录制后可修改配置" : a.Busy ? "投屏正在切换…" : "修改配置后需要重新投屏";
             var button = Btn("修改配置", null, () => BeginEdit());
             button.Visibility = locked && !a!.Recording && !a.Busy ? Visibility.Visible : Visibility.Collapsed;
             Add(Box(Columns((0, Txt(note, 13, "Green")), (-1, button)).Gap(14, 8, 12, 8), "Sel", 8, 0).Gap(b: 12));

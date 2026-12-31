@@ -1,3 +1,5 @@
-# Veyra ¡¤ Fold
+# Veyra Fold
 
-The horizontal SVGs contain outlined wordmarks. Their PNG versions are used in the window header. Use light for a light surface and dark for a dark surface. The 256 px mark is the enhanced mirror icon. Veyra.ico contains 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px resources.
+The horizontal SVGs include the wordmark as outlines. The window header uses the corresponding PNGs. Choose the light variant for light backgrounds and the dark variant for dark backgrounds.
+
+The enhanced mirroring client uses the 256 px logo. `Veyra.ico` includes icons at 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px.
