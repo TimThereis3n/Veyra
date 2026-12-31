@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.1，适用于 Windows x64"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1"><img src="https://img.shields.io/github/downloads/TimThereis3n/Veyra/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip?label=Windows%20downloads&amp;color=087965&amp;displayAssetName=false" alt="Windows 测试版下载量"></a>
   <a href="UPSTREAM.md"><img src="docs/media/engine.svg" alt="基于 scrcpy 5.2"></a>
   <a href="LICENSE"><img src="docs/media/license.svg" alt="Apache 2.0 许可证"></a>
   <a href="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml"><img src="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml/badge.svg?branch=main" alt="Windows 构建状态"></a>
