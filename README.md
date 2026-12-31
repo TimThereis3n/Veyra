@@ -27,7 +27,7 @@
 
 ## Download
 
-Choose **`Veyra-1.0.0-win-x64.zip`** under **Releases → Assets** when the release is available. The source archive is for building Veyra. The portable ZIP includes ADB, the mirroring engine and the .NET desktop runtime.
+Choose **`Veyra-1.0.0-win-x64.zip`** under [**Releases**](https://github.com/TimThereis3n/Veyra/releases) → **Assets** when the release is available. The source archive is for building Veyra. The portable ZIP includes ADB, the mirroring engine and the .NET desktop runtime.
 
 ## Quick start
 

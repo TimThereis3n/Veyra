@@ -27,7 +27,7 @@
 
 ## 下载
 
-版本发布后，在 **Releases → Assets** 中选择 **`Veyra-1.0.0-win-x64.zip`**。便携包已包含 ADB、投屏引擎和 .NET 桌面运行时。只有自行编译时才需要下载源码包。
+版本发布后，在 [**Releases**](https://github.com/TimThereis3n/Veyra/releases) → **Assets** 中选择 **`Veyra-1.0.0-win-x64.zip`**。便携包已包含 ADB、投屏引擎和 .NET 桌面运行时。只有自行编译时才需要下载源码包。
 
 ## 快速上手
 
