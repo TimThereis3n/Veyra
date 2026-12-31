@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/gui</PathMap>
+    <DebugType Condition="'$(Configuration)'=='Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)'=='Release'">false</DebugSymbols>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Brand/Veyra.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyName>Veyra</AssemblyName>
+    <RootNamespace>Mirror</RootNamespace>
+    <Product>Veyra</Product>
+    <AssemblyTitle>Veyra</AssemblyTitle>
+    <Description>Veyra for Windows</Description>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+    <None Remove="tests/**" />
+    <Resource Include="Brand/Veyra.ico" Link="Veyra.ico" />
+    <Resource Include="icons.json" />
+    <Resource Include="Brand/veyra-horizontal-*.png" />
+  </ItemGroup>
+</Project>

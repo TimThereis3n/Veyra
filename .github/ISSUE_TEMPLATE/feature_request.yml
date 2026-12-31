@@ -1,0 +1,18 @@
+name: Feature request / 功能建议
+description: Describe a use case for Veyra / 描述使用场景
+title: "[Feature] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do? / 你希望完成什么操作？
+      description: Describe the current workflow and its limitations. 请描述现有操作及遇到的限制。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and alternatives / 建议的行为及替代方案
+      description: Remove private content from any screenshots. 附图前请遮盖个人信息。
+    validations:
+      required: true

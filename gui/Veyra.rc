@@ -1,0 +1,27 @@
+// Adapted from scrcpy v5.2 for Veyra. Apache-2.0.
+#include <winuser.h>
+
+0 ICON "Brand/Veyra.ico"
+1 RT_MANIFEST "scrcpy-windows.manifest"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904E4"
+    BEGIN
+      VALUE "FileDescription", "Veyra Mirror"
+      VALUE "InternalName", "Veyra.Mirror"
+      VALUE "LegalCopyright", "Romain Vimont, Genymobile"
+      VALUE "OriginalFilename", "Veyra.Mirror.exe"
+      VALUE "ProductName", "Veyra"
+      VALUE "FileVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1252
+  END
+END

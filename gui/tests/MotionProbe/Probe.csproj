@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0-windows</TargetFramework><OutputType>Exe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable><StartupObject>Mirror.Probe</StartupObject><ApplicationManifest>../../app.manifest</ApplicationManifest></PropertyGroup>
+<ItemGroup><Compile Include="../../*.cs"/><Resource Include="../../icons.json" Link="icons.json"/></ItemGroup></Project>

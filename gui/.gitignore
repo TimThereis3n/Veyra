@@ -1,0 +1,7 @@
+bin/
+obj/
+publish/
+*.user
+scrcpy-gui-win64*.zip
+Veyra-*.zip
+

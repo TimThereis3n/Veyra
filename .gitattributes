@@ -1,0 +1,12 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+gradlew text eol=lf
+*.jar binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.md text eol=lf
+*.yml text eol=lf

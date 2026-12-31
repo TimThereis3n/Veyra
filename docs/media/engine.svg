@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="20" viewBox="0 0 93 24" role="img" aria-label="scrcpy 5.2">
+ <rect width="93" height="24" rx="5" fill="#273941"/>
+ <path d="M57 0h31q5 0 5 5v14q0 5-5 5H57z" fill="#087965"/>
+ <g fill="white" font-family="Segoe UI,Arial,sans-serif" font-size="12" text-anchor="middle"><text x="28.5" y="16">scrcpy</text><text x="75.0" y="16">5.2</text></g>
+</svg>
