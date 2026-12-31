@@ -29,7 +29,7 @@
 
 [**Veyra-1.0.0-beta.1-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip) · [SHA-256 校验值](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip.sha256) · [测试版说明与源码](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1)
 
-Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET desktop runtime。当前测试版的 Veyra 程序尚未签名，偶发断线问题仍在排查中。
+Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET Desktop Runtime。当前测试版的 Veyra 程序尚未签名，偶发断线问题仍在排查中。
 
 ## 快速上手
 
