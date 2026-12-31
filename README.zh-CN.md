@@ -12,7 +12,7 @@
   <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>下载 Windows 测试版</strong></a> · <a href="#快速上手">快速上手</a> · <a href="README.md">English</a>
 </p>
 
-**Veyra** 是一款基于 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2) 独立开发的 Windows 平台 Android 投屏与控制工具。支持通过 USB 或 Wi-Fi 连接设备，使用键盘和鼠标操作手机，并提供屏幕录制、实时画面调节和配置方案管理等功能。
+**Veyra** 是一款基于 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2) 独立开发的 Windows 平台 Android 投屏与控制工具。支持通过 USB 或 Wi-Fi 连接设备，使用键盘和鼠标操作手机，并提供截图、屏幕录制等功能。
 
 ![Veyra 浅色与深色主题下的设备管理界面](docs/media/themes.png)
 
@@ -20,7 +20,7 @@
 
 - **悬浮工具栏**可停靠在投屏窗口的任意一侧。收起后，点击窗口边缘的青绿色细条即可展开。
 - **智能触控**将鼠标滚轮操作转换为从指针位置开始的滑动手势，适用于商品列表、信息流和视频评论区等场景。
-- **画面调节**支持实时调整亮度、对比度、饱和度和色温，也支持切换多种显示模式，例如低蓝光、柔和护眼、纸质阅读和夜间模式。
+- **画面调节**支持实时调整亮度、对比度、饱和度和色温，同时支持切换多种内置显示模式，例如低蓝光、柔和护眼、纸质阅读和夜间模式。
 - **配置方案**可保存分辨率、帧率上限、视频码率和编码格式等参数，方便在不同使用场景下切换。
 
 ![悬浮工具栏收放及标准、纸质阅读、夜间模式对比](docs/media/controls.gif)
