@@ -35,6 +35,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         Testing = e.Args.Contains("--check") || e.Args.Contains("--preview");
+        if (!Testing && !FirstInstance()) { Shutdown(); return; }
         Settings = Testing ? new() : Preferences.Load();
         ApplyLanguage(); Theme();
         if (e.Args.Contains("--check"))
@@ -46,16 +47,20 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow = new Main();
         SystemEvents.UserPreferenceChanged += Changed;
-        MainWindow.Show();
+        if (SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast)
+            new StartupMotion().Play(MainWindow);
+        else MainWindow.Show();
     }
     void Changed(object sender, UserPreferenceChangedEventArgs args)
     {
         Dispatcher.InvokeAsync(() =>
         {
-            if (Settings.Theme == "跟随系统" && MainWindow is Main main) { Theme(); main.ThemeIcon(); Native.Caption(main); }
+            if (MainWindow is not Main main) return;
+            if (Settings.Theme == "跟随系统") { Theme(); main.ThemeIcon(); Native.Caption(main); }
+            if (RefreshSystemLanguage()) main.RefreshLabels();
         });
     }
-    protected override void OnExit(ExitEventArgs e) { SystemEvents.UserPreferenceChanged -= Changed; base.OnExit(e); }
+    protected override void OnExit(ExitEventArgs e) { listener?.Unregister(null); activation?.Dispose(); SystemEvents.UserPreferenceChanged -= Changed; base.OnExit(e); }
 }
 
 public static class UI
@@ -98,7 +103,8 @@ public static class UI
             StrokeLineJoin = PenLineJoin.Round
         };
         var bind = new Binding { Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty), RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Viewbox), 1) };
-        p.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, bind);
+        if (id == "github") p.RenderTransform = new ScaleTransform(1.5,1.5);
+        else p.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, bind);
         if (filled || id == "play") p.SetBinding(System.Windows.Shapes.Shape.FillProperty, bind);
         return new Viewbox { Width = size, Height = size, Child = new Canvas { Width = 24, Height = 24, Children = { p } } };
     }

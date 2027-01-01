@@ -23,7 +23,7 @@ The tests use a demo device and skip your local settings.
 
 ## Build outputs
 
-Each successful run writes the following under `artifacts/<id>/`:
+Each successful run writes the following under `artifacts/Veyra-<version>_yyyy-MM-dd_HH-mm-ss/`:
 
 - `portable/` (unpacked portable build)
 - Windows x64 ZIP package and its `.sha256` file

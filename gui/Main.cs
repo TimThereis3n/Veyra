@@ -71,7 +71,10 @@ public partial class Main : Window
         Put(headerView = Header(), 0, 0, 1, 2);
         var side = Box(nav, "Side", 0); side.BorderThickness = new(0, 0, 1, 0);
         Put(side, 1, 0, 2);
-        content.Content = area; area.Margin = new(32, 0, 32, 0); Put(content, 1, 1);
+        content.Content = area; area.Margin = new(32, 0, 32, 0); var body = new DockPanel();
+        DockPanel.SetDock(configHead, Dock.Top);
+        body.Children.Add(configHead); body.Children.Add(content); Put(body, 1, 1);
+        content.ScrollChanged += (_, _) => SyncSections();
         Put(Footer(), 2, 1);
         StateChanged += (_, _) =>
         {
@@ -81,32 +84,34 @@ public partial class Main : Window
         SourceInitialized += (_, _) => Native.Caption(this);
         Closing += (_, e) =>
         {
-            if (BlockLeaving()) { e.Cancel = true; return; }
-            if (!RestoreBounds.IsEmpty) { s.Width = RestoreBounds.Width; s.Height = RestoreBounds.Height; s.Left = RestoreBounds.Left; s.Top = RestoreBounds.Top; }
-            if (closed && sessions.Count > 0)
+            if (!closed && !quitting && s.CloseToTray && tray?.Visible == true)
             {
-                e.Cancel = !Confirm(this, "部分投屏尚未结束。是否关闭管理窗口，让这些投屏继续运行？", "退出 Veyra");
+                e.Cancel=true;
+                Dispatcher.InvokeAsync(HideDashboard);
                 return;
             }
-            if (sessions.Count > 0 && !Confirm(this, "关闭将结束所有投屏和录制。继续吗？", "退出 Veyra")) { e.Cancel = true; return; }
+            if (!closed && BlockLeaving()) { e.Cancel = true; return; }
+            if (!RestoreBounds.IsEmpty) { s.Width = RestoreBounds.Width; s.Height = RestoreBounds.Height; s.Left = RestoreBounds.Left; s.Top = RestoreBounds.Top; }
+            if (closed) { e.Cancel = sessions.Count > 0; return; }
+            if (sessions.Count > 0 && !ConfirmExit()) { e.Cancel=true; return; }
             closed = true; timer.Stop();
             if (sessions.Count > 0)
             {
                 e.Cancel = true;
                 Notice("正在结束投屏并保存录制…");
             }
-            foreach (var session in sessions.Values.ToArray()) session.Stop();
+            foreach (var session in sessions.Values.ToArray()) session.Stop(true);
             Save();
         };
         timer.Tick += async (_, _) => await Refresh();
-        Loaded += async (_, _) => { if (!App.Testing) { timer.Start(); await Refresh(true); } };
+        Loaded += async (_, _) => { if (!App.Testing) { SetupTray(); timer.Start(); await Refresh(true); } };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.F5) { _ = Refresh(true); e.Handled = true; } };
         if (App.Testing) Sample();
         LayoutFor(Width);
         SizeChanged += (_, e) => { if (e.WidthChanged) LayoutFor(e.NewSize.Width); };
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         clock.Tick += (_, _) => { if (page == 0 && elapsed != null && Active is { } live) elapsed.Text = live.Elapsed; };
-        Closed += (_, _) => clock.Stop(); clock.Start();
+        Closed += (_, _) => { clock.Stop(); DisposeTray(); }; clock.Start();
     }
     internal void Sample()
     {
@@ -144,7 +149,16 @@ public partial class Main : Window
         brand = new Image { Source = BrandImage(), Width = 102, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, SnapsToDevicePixels = true };
         RenderOptions.SetBitmapScalingMode(brand, BitmapScalingMode.HighQuality);
         AutomationProperties.SetName(brand, "Veyra");
-        var header = Box(Columns((0, brand.Gap(18)), (-1, controls)), "Side", 0);
+        var git = Cmd("github","GitHub 项目主页", () =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://github.com/TimThereis3n/Veyra") { UseShellExecute = true }); }
+            catch (Exception ex) { Error(ex.Message); }
+        });
+        git.Content = UI.Icon("github",19,true);
+        git.Fg("Muted");
+        WindowChrome.SetIsHitTestVisibleInChrome(git,true);
+        var divider = Rule().WithHeight(18); divider.Width = 1;
+        var header = Box(Columns((-1, H(brand.Gap(18),divider.Gap(14),git)), (0,new Border()), (-1, controls)), "Side", 0);
         header.BorderThickness = new(0, 0, 0, 1); return header;
     }
     internal void ThemeIcon()
@@ -228,7 +242,7 @@ public partial class Main : Window
     {
         if (!English.ContainsKey(message))
         {
-            var key = message.StartsWith("截图失败") ? "截图失败" : message.StartsWith("保存设置失败") ? "保存设置失败" : "操作失败，请查看运行日志";
+            var key = message.StartsWith("截图失败") ? "截图失败" : message.StartsWith("保存设置失败") ? "保存设置失败" : "操作失败，详情见运行日志";
             Log(key, raw: message); message = key;
         }
         else Log(message);
@@ -292,7 +306,7 @@ public partial class Main : Window
         catch (Exception ex)
         {
             if (source != engine || closed || before != selected?.Serial) return;
-            var msg = source.Valid ? "ADB 异常，请查看运行日志" : ex.Message;
+            var msg = source.Valid ? "ADB 异常，详情见运行日志" : ex.Message;
             if (Active != null)
             {
                 ConnectionStatus("正在复检设备连接");
@@ -309,7 +323,7 @@ public partial class Main : Window
     {
         if (BlockLeaving()) return;
         draft = null;
-        Render(index);
+        Render(index == 3 ? 1 : index);
     }
     bool Compact => tier == 0;
     int tier = -1;
@@ -331,6 +345,7 @@ public partial class Main : Window
         var top = Stack().Gap(Compact ? 7 : 10, 12, Compact ? 7 : 10);
         for (int j = 0; j < titles.Length; j++)
         {
+            if (j == 3) continue;
             var k = j; bool active = k == page;
             var b = Btn("", null, () => ShowPage(k), true, titles[k]).WithHeight(43);
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Padding = new(0);
@@ -343,18 +358,28 @@ public partial class Main : Window
             else { if (k == 4) top.Children.Add(Rule().Gap(9, 6, 9, 8)); top.Children.Add(b.Gap(b: 4)); }
         }
         nav.Children.Add(top);
-        Add(Columns((0, Txt(index == 0 ? "我的设备" : titles[index], 24, null, true)), (-1, index == 0 ? H(
-            Btn("刷新", "refresh", () => _ = Refresh(true)), Btn("无线连接", "wifi", Wireless).Gap(10)) : H())).WithHeight(68));
+        configHead.Children.Clear();
+        configHead.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
+        sections.Clear();
+        var heading = Columns((0, Txt(index == 0 ? "我的设备" : titles[index], 24, null, true)), (-1, index == 0 ? H(
+            Btn("刷新", "refresh", () => _ = Refresh(true)), Btn("无线连接", "wifi", Wireless).Gap(10)) : H())).WithHeight(Compact ? 54 : 64);
+        if (index == 1)
+        {
+            configHead.Margin = new(area.Margin.Left,0,area.Margin.Right,10);
+            configHead.Children.Add(heading);
+        }
+        else Add(heading);
         switch (page)
         {
             case 0: Home(); break;
             case 1: Advanced(); break;
             case 2: Recordings(); break;
-            case 3: Presets(); break;
             case 4:
                 logBox.Text = DisplayLog();
                 var actions = new WrapPanel();
-                actions.Children.Add(Btn("复制脱敏日志", "copy", () => Copy(ShareLog())).Gap(r: 8, b: 8));
+                var summary = Btn("复制日志摘要","copy",()=>Copy(ShareLog()));
+                summary.ToolTip=T("仅包含时间和事件类型");
+                actions.Children.Add(summary.Gap(r:8,b:8));
                 actions.Children.Add(Btn("复制原始日志", null, () => Copy(RawLog())).Gap(r: 8, b: 8));
                 actions.Children.Add(Btn("清空", null, () => { logs.Clear(); logBox.Clear(); }).Gap(b: 8));
                 Add(actions); Add(logBox); break;

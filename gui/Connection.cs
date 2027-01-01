@@ -51,7 +51,7 @@ internal static class Connection
             {
                 var output = await query();
                 if (!output.Contains("List of devices attached", StringComparison.Ordinal))
-                    throw new IOException("ADB 异常，请查看运行日志");
+                    throw new IOException("ADB 异常，详情见运行日志");
                 var list = Device.Parse(output);
                 var current = list.FirstOrDefault(d => d.Serial == serial);
                 if (serial == null || current?.Ready == true)

@@ -8,7 +8,7 @@ Veyra is an independent Windows x64 derivative of scrcpy. You can submit reports
 
 Search existing issues first. Choose the bug form for reproducible failures and the feature form for a proposed workflow. Include the Veyra version, Windows version and display scaling, Android version, connection type and whether the bundled engine is in use. For disconnects, mention how long mirroring ran and whether ADB could still see the device.
 
-Select **Logs → Copy sanitized log** (**Copy safe log** in beta.1) and review the text before sharing. Remove serial numbers, addresses, local paths, account details and private screen content. Never attach raw settings, ADB keys or pairing codes. For sensitive reports follow [SECURITY.md](SECURITY.md).
+Select **Logs → Copy log summary** (**Copy safe log** in beta.1) and review the text before sharing. Remove serial numbers, addresses, local paths, account details and private screen content. Never attach raw settings, ADB keys or pairing codes. For sensitive reports follow [SECURITY.md](SECURITY.md).
 
 ## Submit a change
 

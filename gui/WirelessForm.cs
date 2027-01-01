@@ -17,13 +17,20 @@ internal sealed class WirelessForm
     {
         engine = source;
         refresh = Btn("刷新", "refresh", async () => await Discover());
-        var note = Txt("也可输入手机“无线调试”主页显示的 IP 地址和端口。配对码弹窗中的端口仅用于配对。", 13, "Muted");
+        var note = Txt("开发者选项 → 无线调试 → IP 地址和端口", 13, "Muted");
         note.TextWrapping = TextWrapping.Wrap;
         status.TextWrapping = TextWrapping.Wrap;
         Label(address, "连接地址");
+        var hint = Txt("192.168.1.100:37123", 14, "Muted").Gap(11);
+        hint.IsHitTestVisible = false;
+        hint.Opacity = .8;
+        System.Windows.Automation.AutomationProperties.SetHelpText(address, note.Text + "  " + hint.Text);
+        address.TextChanged += (_, _) => hint.Visibility =
+            address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var field = new Grid { Children = { address, hint } };
         var list = new ScrollViewer { Content = choices, MaxHeight = 145, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         Body = Stack(Columns((0, status.Gap(r: 8)), (-1, refresh)), list,
-            Txt("连接地址", 14, null, true).Gap(t: 16, b: 7), address, note.Gap(t: 9));
+            Txt("连接地址", 14, "Text", true).Gap(t: 16, b: 7), field, note.Gap(t: 9));
         Body.Loaded += async (_,_) => { if (!App.Testing) await Discover(); };
     }
 
@@ -33,10 +40,10 @@ internal sealed class WirelessForm
         {
             string text = address.Text.Trim();
             if (!Regex.IsMatch(text, @"^(?:[a-zA-Z0-9][a-zA-Z0-9.\-]*|\[[0-9A-Fa-f:]+\])(?::[0-9]{1,5})?$"))
-                throw new Exception("请检查地址和端口");
+                throw new Exception("地址格式有误。请检查 IP 地址和端口。");
             int colon = text.LastIndexOf(':');
             if (colon <= text.LastIndexOf(']')) return text + ":5555";
-            if (int.Parse(text[(colon+1)..]) is 0 or > 65535) throw new Exception("请检查地址和端口");
+            if (int.Parse(text[(colon+1)..]) is 0 or > 65535) throw new Exception("地址格式有误。请检查 IP 地址和端口。");
             return text;
         }
     }
@@ -50,11 +57,11 @@ internal sealed class WirelessForm
         var s = text.Trim().ToLowerInvariant();
         if (s.StartsWith("connected to ") || s.StartsWith("already connected to ")) return null;
         if (s.Contains("authenticat") || s.Contains("unauthorized"))
-            return "设备未授权。请先通过 ADB 配对，再使用“无线调试”主页显示的地址连接";
-        if (s.Contains("refused") || s.Contains("10061")) return "连接被拒绝，请确认已开启无线调试并核对手机上的端口";
+            return "授权失败。请先通过 ADB 配对，再使用“无线调试”页面的地址连接。";
+        if (s.Contains("refused") || s.Contains("10061")) return "连接被拒绝。请确认无线调试已开启，并核对连接端口。配对端口不能用于连接。";
         if (s.Contains("timed out") || s.Contains("10060") || s.Contains("unreachable"))
-            return "连接超时，请核对设备地址并检查 Wi-Fi 连接";
-        return "无线连接失败，请核对手机地址或从上方选择设备";
+            return "连接超时。请检查设备地址和 Wi-Fi 连接。";
+        return "连接失败。请检查配对状态，并核对“无线调试”页面的 IP 地址和端口。";
     }
 
     async Task Discover()
@@ -75,8 +82,8 @@ internal sealed class WirelessForm
     internal void Populate(string[] endpoints)
     {
         choices.Children.Clear();
-        status.Text = T(endpoints.Length == 0 ? "未发现设备，可刷新或手动输入" :
-            endpoints.Length == 1 ? "发现无线调试地址" : "请选择手机上的连接地址");
+        status.Text = T(endpoints.Length == 0 ? "未发现设备" :
+            endpoints.Length == 1 ? "已发现设备" : "选择设备地址");
         if (address.Text == filled || string.IsNullOrWhiteSpace(address.Text))
         {
             filled = endpoints.Length == 1 ? endpoints[0] : "";

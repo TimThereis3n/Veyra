@@ -1,8 +1,15 @@
 # Veyra Changelog
 
-## Unreleased
+## 1.0.0-beta.2
 
-- Revised English and Simplified Chinese interface text and documentation. In Logs, **Copy safe log** is now **Copy sanitized log**.
+- Closing the dashboard now keeps mirroring and recording active by default. Change this in Settings or quit from the system tray.
+- Save picture profiles separately from mirroring profiles. The profile details show which settings each one stores.
+- Mirror windows support rounded corners, colored borders and a toolbar that adapts to the available space.
+- The bundled client sends rotation requests directly. A gray mask covers the window during orientation changes until the new frame is ready.
+- Choose where to save screenshots and completed recordings. Canceling discards a screenshot but keeps a recording in its original folder.
+- New installations follow the Windows app theme and display language. Chinese locales use Simplified Chinese and other locales use English.
+- Some apps restrict orientation changes. Intermittent disconnects remain under investigation.
+- Revised English and Simplified Chinese interface text and documentation. In Logs, **Copy safe log** is now **Copy log summary**.
 - Added UTF-8 validation to the source checks.
 
 ## 1.0.0-beta.1
@@ -14,7 +21,7 @@ Veyra's first Windows x64 beta uses scrcpy 5.2.
 - Light and dark themes, English and Simplified Chinese UI, native Windows snapping, and a collapsible edge toolbar.
 - Smart touch wheel scrolling, six live desktop-only picture presets, and saved custom color adjustments.
 - Veyra tries to import previous GUI settings, including the recordings folder, when it has no settings file of its own.
-- Connection diagnostics after unexpected exits and a sanitized log export.
+- Connection diagnostics after unexpected exits and a log summary export.
 
 ### Known limitations
 

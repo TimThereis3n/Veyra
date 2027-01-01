@@ -18,7 +18,9 @@ try {
     dotnet --version
     Assert-BuildStep 'SDK discovery'
     $source = if ($Feed) { @('--source', $Feed) } else { @('--source','https://api.nuget.org/v3/index.json') }
-    $run = Join-Path $PSScriptRoot ("artifacts/" + [guid]::NewGuid().ToString('N'))
+    $version = ([xml](Get-Content -Raw gui/Veyra.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+    $run = Join-Path $PSScriptRoot ("artifacts/Veyra-{0}_{1}" -f $version,(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+    if (Test-Path -LiteralPath $run) { throw "Build directory already exists: $run" }
     $out = Join-Path $run 'portable'
     New-Item -ItemType Directory "$run/check" | Out-Null
     python -B tools/preflight.py --archive $run

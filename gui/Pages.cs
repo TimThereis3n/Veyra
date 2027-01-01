@@ -84,7 +84,7 @@ public partial class Main
         {
             ok.IsEnabled = false;
             try { if (await accept()) w.Close(); }
-            catch (Exception ex) { msg.Text = T(English.ContainsKey(ex.Message) ? ex.Message : "操作失败，请查看运行日志"); Log(ex.Message); }
+            catch (Exception ex) { msg.Text = T(English.ContainsKey(ex.Message) ? ex.Message : "操作失败，详情见运行日志"); Log(ex.Message); }
             finally { ok.IsEnabled = true; }
         };
         var buttons = H(cancel, ok.Gap(10)); buttons.HorizontalAlignment = HorizontalAlignment.Right;
@@ -111,14 +111,14 @@ public partial class Main
             var source = engine;
             string result;
             try { result = await source.Adb("connect", addr); }
-            catch (TimeoutException) { throw new Exception("连接超时，请核对设备地址并检查 Wi-Fi 连接"); }
+            catch (TimeoutException) { throw new Exception("连接超时。请检查设备地址和 Wi-Fi 连接。"); }
             catch (IOException ex) { result = ex.Message; }
             Log("设备消息", addr, result);
             string? error = WirelessForm.ConnectError(result);
             if (error != null) throw new Exception(error);
             var target = await Connection.ReadStable(addr, () => source.Adb("devices", "-l"), Connection.Record, Task.Delay);
             var online = target.FirstOrDefault(d => d.Serial == addr && d.Ready);
-            if (online == null) throw new Exception("请在手机上确认调试授权，然后刷新设备列表");
+            if (online == null) throw new Exception("请在手机上允许调试，然后刷新设备列表。");
             if (closed || source != engine || !form.Body.IsLoaded) return true;
             devices = target;
             selected = online;
@@ -148,62 +148,65 @@ public partial class Main
         Add(Columns((0, Txt("最近录制与截图", 17, null, true)), (-1, open)).WithHeight(72));
         try
         {
-            var files = Directory.Exists(s.Folder) ? new DirectoryInfo(s.Folder).EnumerateFiles().Where(f => (f.Name.StartsWith("Veyra_", StringComparison.OrdinalIgnoreCase) || f.Name.StartsWith("scrcpy_", StringComparison.OrdinalIgnoreCase)) && f.Extension is ".mkv" or ".mp4" or ".png").OrderByDescending(f => f.LastWriteTime).Take(30).ToList() : [];
-            if (files.Count == 0) Add(Txt("暂无录制视频或截图。连接设备后，点击“录制投屏”即可开始录制。", 14, "Muted"));
-            foreach (var f in files) Add(Columns((0, Txt(f.Name)), (-1, Txt($"{f.Length / 1048576d:F1} MB", 13, "Muted"))).WithHeight(38));
+            var existing = Directory.Exists(s.Folder) ? new DirectoryInfo(s.Folder).EnumerateFiles().Where(f => (f.Name.StartsWith("Veyra_", StringComparison.OrdinalIgnoreCase) || f.Name.StartsWith("scrcpy_", StringComparison.OrdinalIgnoreCase)) && f.Extension is ".mkv" or ".mp4" or ".png") : Enumerable.Empty<FileInfo>();
+            var files = existing.Concat(s.RecentMedia.Select(x=>new FileInfo(x)).Where(f=>f.Exists))
+                .DistinctBy(f=>f.FullName,StringComparer.OrdinalIgnoreCase).OrderByDescending(f=>f.LastWriteTime).Take(30).ToList();
+            if (files.Count == 0) Add(Txt("暂无录制视频或截图", 14, "Muted"));
+            foreach (var f in files)
+            {
+                var text = Txt(""); text.Text = f.Name; text.ToolTip = f.FullName;
+                Add(Columns((0,text),(-1,Txt($"{f.Length / 1048576d:F1} MB",13,"Muted"))).WithHeight(38));
+            }
         }
         catch (Exception e) { Error(e.Message); }
     }
-    void Presets()
-    {
-        TextBox input = null!;
-        TextBox NewName() => input = new TextBox { MaxLength = 30, Width = 390 };
-
-        Add(Columns((0, Txt(T("当前方案") + " · " + ProfileLabel(s.Name), 16, null, true)), (-1, Btn("另存当前配置", "layers", () => Dialog("方案名称", Stack(NewName()), "保存", () =>
-        {
-            string name = input.Text.Trim();
-            if (name.Length == 0 || s.Profiles.ContainsKey(name) || name == "自定义") throw new Exception("请输入未使用的方案名称");
-            s.Saved[name] = P with { }; Save(); ShowPage(3); return Task.FromResult(true);
-        })))));
-        foreach (var (name, p) in s.Profiles)
-        {
-            var detail = Txt($"{T(p.Size)}   ·   {T(p.Fps)}   ·   {T(p.Rate)}", 13, "Muted");
-            var line = H();
-            if (s.Saved.ContainsKey(name)) line.Children.Add(Btn("删除", null, () =>
-            {
-                if (Confirm(this, Chinese ? $"删除方案「{name}」？" : $"Delete profile “{name}”?", "删除方案")) { s.Saved.Remove(name); Save(); ShowPage(3); }
-            }, true));
-            var use = Btn(Active == null ? "应用" : "编辑", null, () =>
-            {
-                if (Active != null) BeginEdit(p);
-                else { s.Current = p with { }; Save(); ShowPage(1); }
-            });
-            use.IsEnabled = Active?.Recording != true;
-            line.Children.Add(use);
-            if (Compact) detail.Visibility = Visibility.Collapsed;
-            Add(Columns((0, Txt(ProfileLabel(name))), (-1, detail.Gap(r: 20)), (-1, line)).WithHeight(62)); Add(Rule());
-        }
-    }
     void Shortcuts()
     {
-        foreach (var pair in new[] { "全屏切换|F11", "旋转设备|Alt + R", "返回|Alt + B", "主页|Alt + H", "最近任务|Alt + S", "音量|Alt + ↑ / ↓", "电源|Alt + P", "关闭实体屏幕|Alt + O", "点亮实体屏幕|Alt + Shift + O", "恢复投屏画面|Alt + Shift + R", "关闭投屏|Alt + Q" })
+        Grid Keys(string icon, string label, params string[] keys)
         {
-            var a = pair.Split('|'); Add(Columns((0, Txt(a[0])), (-1, Txt(a[1], 14, "Green", true))).WithHeight(48)); Add(Rule());
+            var row = H();
+            foreach (var key in keys)
+            {
+                if (row.Children.Count > 0) row.Children.Add(Txt("+", 12, "Muted").Gap(6,0,6));
+                var cap = Box(Txt(key, 13, "Text", true).Gap(9,3,9,4), "Bg", 5);
+                cap.BorderThickness = new(1,1,1,2);
+                row.Children.Add(cap);
+            }
+            return Columns((30,UI.Icon(icon,17)),(0,Txt(label)),(-1,row)).WithHeight(44);
         }
-        Add(Txt("投屏快捷键使用左 Alt 键。在主窗口按 F5 可刷新设备列表。", 13, "Muted").Gap(t: 12));
+        Heading("主窗口");
+        Add(Group(Keys("refresh","刷新设备列表","F5")));
+        Heading("投屏窗口");
+        const string alt = "左 Alt";
+        Add(Group(Keys("full","全屏切换","F11"), Keys("rotate","旋转设备",alt,"R"),
+            Keys("back","返回",alt,"B"), Keys("home","主页",alt,"H"), Keys("max","最近任务",alt,"S"),
+            Keys("plus","音量增加",alt,"↑"), Keys("minus","音量降低",alt,"↓"), Keys("phonePower","电源",alt,"P"),
+            Keys("display","关闭实体屏幕",alt,"O"), Keys("display","点亮实体屏幕",alt,"Shift","O"),
+            Keys("refresh","刷新视频流",alt,"Shift","R"), Keys("close","关闭投屏",alt,"Q")));
     }
     void Options()
     {
         Heading("外观");
-        var language = Select(["英文", "简体中文"], Chinese ? "简体中文" : "英文", v => LanguageChanged(v == "英文" ? "en" : "zh-CN"));
-        Add(Group(Row("语言", language), Row("外观主题", Select(["跟随系统", "浅色", "深色"], s.Theme, v => { s.Theme = v; ApplyTheme(); })),
-            Row("投屏窗口样式", Select(["精简标题栏", "无边框"], s.Borderless ? "无边框" : "精简标题栏", v => { s.Borderless = v == "无边框"; Save(); })),
-            Row("记住标题栏折叠状态", Switch(s.RememberTitle, v => { s.RememberTitle = v; if (!v) { s.TitleFold = false; s.SnappedFold = true; } Save(); }))));
+        var language = Select(["跟随系统","英文","简体中文"],
+            s.Language switch { "en"=>"英文", "zh-CN"=>"简体中文", _=>"跟随系统" },
+            v=>LanguageChanged(v switch { "英文"=>"en", "简体中文"=>"zh-CN", _=>"system" }));
+        Add(Group(Row("语言", language), Row("外观主题", Select(["跟随系统", "浅色", "深色"], s.Theme, v => { s.Theme = v; ApplyTheme(); }))));
+        Heading("投屏窗口");
+        void UpdateFrame() { Save(); foreach (var live in sessions.Values) live.RefreshFrame(); }
+        var color=Select(Session.FrameColors.Keys.ToArray(),s.Outline,v=>{s.Outline=v; UpdateFrame();});
+        color.IsEnabled=s.FrameEnabled;
+        Add(Group(Row("标题栏", Select(["精简标题栏","隐藏"], s.Borderless ? "隐藏" : "精简标题栏",v=>{ s.Borderless=v=="隐藏"; UpdateFrame(); })),
+            Row("圆角",Switch(s.Rounded,v=>{s.Rounded=v; UpdateFrame();})),
+            Row("窗口边框",Switch(s.FrameEnabled,v=>{s.FrameEnabled=color.IsEnabled=v; UpdateFrame();})),
+            Row("边框颜色",color)));
+        Heading("窗口行为");
+        var close = Select(["隐藏到系统托盘","退出 Veyra"], s.CloseToTray ? "隐藏到系统托盘" : "退出 Veyra",
+            v => { s.CloseToTray = v == "隐藏到系统托盘"; Save(); });
+        Add(Group(Compact ? Stack(Txt("关闭主窗口时"),close.Gap(t:6)).Gap(t:10,b:10) : Row("关闭主窗口时", close)));
         Heading("投屏工具栏");
         Add(Group(
             Row("显示工具栏", Switch(s.Toolbar, v => { s.Toolbar = v; Save(); foreach (var live in sessions.Values) live.ToolbarChanged(v); })),
             Row("工具栏位置", Select(["左侧", "右侧", "顶部", "底部"], s.Dock, v => { s.Dock = v; Save(); })),
-            Row("记住工具栏折叠状态", Switch(s.RememberToolbar, v => { s.RememberToolbar = v; if (!v) s.ToolFold = false; Save(); })),
             Row("闲置时收起工具栏", Switch(s.HideIdle, v => { s.HideIdle = v; Save(); })),
             Row("收起延迟", Select(["1 秒", "2 秒", "3 秒", "5 秒"], s.Delay + " 秒", v => { s.Delay = v[0] - '0'; Save(); }))));
         Heading("投屏引擎目录");

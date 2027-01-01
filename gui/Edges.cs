@@ -13,19 +13,13 @@ public sealed partial class Session
     readonly DispatcherTimer hoverTimer = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(32) };
 
     bool TitleFolded => fullscreen ? !fullTitleOpen : snapped
-        ? snappedFold ?? (s.RememberTitle ? s.SnappedFold : true)
-        : normalFold ?? (s.RememberTitle && s.TitleFold);
-    bool BarFolded => manualFold ?? (s.RememberToolbar && s.ToolFold);
+        ? snappedFold ?? true : normalFold ?? false;
+    bool BarFolded => manualFold ?? false;
     void FoldTitle(bool fold)
     {
         if (fullscreen) fullTitleOpen = !fold;
         else if (snapped) snappedFold = fold;
         else normalFold = fold;
-        if (!fullscreen && s.RememberTitle)
-        {
-            if (snapped) s.SnappedFold = fold; else s.TitleFold = fold;
-            main.Persist();
-        }
         QueueAlignment();
     }
     internal void ToolbarChanged(bool enabled)
@@ -40,8 +34,7 @@ public sealed partial class Session
         manualFold = fold;
         idleFold = false;
         last = DateTime.Now;
-        if (s.RememberToolbar) s.ToolFold = fold;
-        if (enable || s.RememberToolbar) main.Persist();
+        if (enable) main.Persist();
         if (enable) main.Redraw();
         QueueAlignment();
     }
@@ -93,6 +86,16 @@ public sealed partial class Session
         }
         var edge = w == title ? captionEdge : toolEdge;
         bool opening = !w.IsVisible || !((FrameworkElement)w.Content).IsHitTestVisible;
+        if (opening && restoring)
+        {
+            var body = (FrameworkElement)w.Content;
+            body.RenderTransform = Transform.Identity;
+            body.IsHitTestVisible = true;
+            body.BeginAnimation(UIElement.OpacityProperty,null);
+            body.Opacity = 1;
+            Stage(w,x,y,width,height);
+            return;
+        }
         if (opening && edge != null && !edge.Slot.IsEmpty)
         {
             // Keep the actual HWND hidden until the animation reaches its destination.
@@ -118,6 +121,7 @@ public sealed partial class Session
         readonly SolidColorBrush fill = new(Color.FromRgb(38, 181, 158));
         readonly bool horizontal, caption;
         readonly Session session;
+        internal bool HasShownButton { get; private set; }
         bool hot;
         Native.Point? start;
         internal readonly string Side;
@@ -173,10 +177,16 @@ public sealed partial class Session
             int style = GetWindowLongW(h, -20);
             SetWindowLongW(h, -20, pass ? style | 0x20 : style & ~0x20);
         }
+        internal void PointTo(int angle)
+        {
+            if (icon.RenderTransform is RotateTransform turn && turn.Angle != angle)
+                icon.RenderTransform = new RotateTransform(angle);
+        }
         internal void SetHot(bool value)
         {
             if (hot == value) return;
             hot = value;
+            HasShownButton |= value;
             if (new WindowInteropHelper(Panel).Handle != 0) ClickThrough(!hot);
             pill.BeginAnimation(FrameworkElement.WidthProperty, Tween(pill.Width, hot ? 28 : horizontal ? 40 : 3, 135));
             pill.BeginAnimation(FrameworkElement.HeightProperty, Tween(pill.Height, hot ? 28 : horizontal ? 3 : 40, 135));
@@ -184,9 +194,25 @@ public sealed partial class Session
             fill.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(hot ? Color.FromRgb(8,121,101) : Color.FromRgb(38,181,158),
                 TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? 135 : 0)));
         }
+        Native.Point? holdAt;
+        internal void ResetLine()
+        {
+            if (Native.GetCursorPos(out var p)) holdAt=p;
+            hot=false;
+            if (new WindowInteropHelper(Panel).Handle!=0) ClickThrough(true);
+            pill.BeginAnimation(FrameworkElement.WidthProperty,null);
+            pill.BeginAnimation(FrameworkElement.HeightProperty,null);
+            icon.BeginAnimation(UIElement.OpacityProperty,null);
+            fill.BeginAnimation(SolidColorBrush.ColorProperty,null);
+            pill.CornerRadius=new(1.5);
+        }
         internal void Poll(Native.Point pt, bool down)
         {
             if (!Panel.IsVisible || start.HasValue) return;
+            var source=caption ? session.title : session.bar;
+            if (source!=null && session.flights.ContainsKey(source)) { holdAt=pt; return; }
+            if (holdAt is { } p && p.X==pt.X && p.Y==pt.Y) return;
+            holdAt=null;
             var handle = new WindowInteropHelper(Panel).Handle;
             if (!Native.GetWindowRect(handle, out var r)) return;
             bool inside = pt.X >= r.L && pt.X < r.R && pt.Y >= r.T && pt.Y < r.B;
@@ -205,8 +231,8 @@ public sealed partial class Session
         internal void Hide()
         {
             if (!Panel.IsVisible) return;
-            SetHot(false);
             Panel.Hide();
+            ResetLine();
         }
     }
 
@@ -235,13 +261,30 @@ public sealed partial class Session
         int y = side == "顶部" ? r.T : side == "底部" ? r.B-h : (r.T+r.B-h)/2;
         return (x,y,w,h);
     }
-    void ShowEdge(ref EdgeHandle? edge, bool caption, string side, Native.Rect r, double scale, int split)
+    void ShowEdge(ref EdgeHandle? edge, bool caption, string side, Native.Rect r, double scale, int split, int? openAngle = null)
     {
-        if (edge != null && edge.Side != side) { edge.Panel.Close(); edge = null; }
+        // A hidden layered HWND can present its last composited (round) frame
+        // before WPF repaints the line. Keep the slot for opening, but never
+        // reuse that surface for a subsequent collapse.
+        if (edge != null && (edge.Side != side || (!edge.Panel.IsVisible && edge.HasShownButton)))
+        {
+            edge.Panel.Close();
+            edge = null;
+        }
         edge ??= new EdgeHandle(this, caption, side);
+        if (openAngle is int angle) edge.PointTo(angle);
         var t = EdgeRect(r, side, scale, split);
-        if (!edge.Panel.IsVisible) edge.Panel.Opacity = fullscreen ? 0 : 1;
+        // Fly needs the target geometry, not a visible window. Keep the line
+        // hidden through both the real panel and the animation layer.
         edge.Slot = new Rect(t.x, t.y, t.w, t.h);
+        var source = caption ? title : bar;
+        if (source != null)
+        {
+            if (flights.TryGetValue(source,out var flight) && flight.Opening) EndFlight(source);
+            if (source.IsVisible) Fly(source,edge,false);
+            if (flights.ContainsKey(source)) return;
+        }
+        if (!edge.Panel.IsVisible) { edge.ResetLine(); edge.Panel.Opacity = fullscreen ? 0 : 1; }
         Stage(edge.Panel, t.x, t.y, t.w, t.h);
         if (!hoverTimer.IsEnabled)
         {

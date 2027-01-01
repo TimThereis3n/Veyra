@@ -1,15 +1,15 @@
 ![Veyra，在 Windows 上投屏、操控和录制安卓手机画面](docs/media/hero-zh.png)
 
 <p align="center">
-  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.1，适用于 Windows x64"></a>
-  <a href="https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1"><img src="https://img.shields.io/github/downloads/TimThereis3n/Veyra/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip?label=Windows%20downloads&amp;color=087965&amp;displayAssetName=false" alt="Windows 测试版下载量"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.2/Veyra-1.0.0-beta.2-win-x64.zip"><img src="docs/media/windows.svg" alt="Veyra 1.0.0-beta.2，适用于 Windows x64"></a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.2"><img src="https://img.shields.io/github/downloads/TimThereis3n/Veyra/v1.0.0-beta.2/Veyra-1.0.0-beta.2-win-x64.zip?label=Windows%20downloads&amp;color=087965&amp;displayAssetName=false" alt="Windows 测试版下载量"></a>
   <a href="UPSTREAM.md"><img src="docs/media/engine.svg" alt="基于 scrcpy 5.2"></a>
   <a href="LICENSE"><img src="docs/media/license.svg" alt="Apache 2.0 许可证"></a>
   <a href="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml"><img src="https://github.com/TimThereis3n/Veyra/actions/workflows/gui.yml/badge.svg?branch=main" alt="Windows 构建状态"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip"><strong>下载 Windows 测试版</strong></a> · <a href="#快速上手">快速上手</a> · <a href="README.md">English</a>
+  <a href="https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.2/Veyra-1.0.0-beta.2-win-x64.zip"><strong>下载 Windows 测试版</strong></a> · <a href="#快速上手">快速上手</a> · <a href="README.md">English</a>
 </p>
 
 **Veyra** 是一款基于 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/v5.2) 独立开发的 Windows 平台 Android 投屏与控制工具。支持通过 USB 或 Wi-Fi 连接设备，使用键盘和鼠标操作手机，并提供截图、屏幕录制等功能。
@@ -21,13 +21,14 @@
 - **悬浮工具栏**可停靠在投屏窗口的任意一侧。收起后，点击窗口边缘的青绿色细条即可展开。
 - **智能触控**将鼠标滚轮操作转换为从指针位置开始的滑动手势，适用于商品列表、信息流和视频评论区等场景。
 - **画面调节**支持实时调整亮度、对比度、饱和度和色温，同时支持切换多种内置显示模式，例如低蓝光、柔和护眼、纸质阅读和夜间模式。
-- **配置方案**可保存分辨率、帧率上限、视频码率和编码格式等参数，方便在不同使用场景下切换。
+- **投屏方案**保存视频、音频、设备控制和窗口设置。**画面方案**单独保存亮度、对比度、饱和度和色温。
+- **系统托盘**默认在关闭主窗口后保留投屏和录制。右键点击托盘图标，选择“退出 Veyra”即可退出。
 
 ![悬浮工具栏收放及标准、纸质阅读、夜间模式对比](docs/media/controls.gif)
 
 ## 下载
 
-[**Veyra-1.0.0-beta.1-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip) · [SHA-256 校验值](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.1/Veyra-1.0.0-beta.1-win-x64.zip.sha256) · [测试版说明与源码](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.1)
+[**Veyra-1.0.0-beta.2-win-x64.zip**](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.2/Veyra-1.0.0-beta.2-win-x64.zip) · [SHA-256 校验值](https://github.com/TimThereis3n/Veyra/releases/download/v1.0.0-beta.2/Veyra-1.0.0-beta.2-win-x64.zip.sha256) · [测试版说明与源码](https://github.com/TimThereis3n/Veyra/releases/tag/v1.0.0-beta.2)
 
 Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET Desktop Runtime。当前测试版的 Veyra 程序尚未签名，偶发断线问题仍在排查中。
 
@@ -48,11 +49,11 @@ Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET Desktop Runtime�
 
 | 操作 | 位置 |
 | --- | --- |
-| 快速切换画面模式 | 悬浮工具栏 → 更多操作 → 画面模式 |
-| 调节亮度、对比度、饱和度和色温 | 投屏配置 → 实时画面调节 |
-| 切换智能触控与原生滚轮 | 投屏配置 → 滚轮模式 |
+| 快速切换画面模式 | 悬浮工具栏 → 更多操作 → 画面方案 |
+| 调节亮度、对比度、饱和度和色温 | 投屏配置 → 画面设置 |
+| 切换智能触控与原生滚轮 | 投屏配置 → 鼠标设置 → 滚轮模式 |
 | 查找视频与截图 | 录制管理 |
-| 更改界面语言 | 设置 → 语言 |
+| 更改界面语言 | 设置 → 外观 → 语言 |
 
 ## 常见问题
 
@@ -61,7 +62,7 @@ Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET Desktop Runtime�
 
 使用 USB 连接时，请检查数据线是否支持数据传输，并在手机上确认调试授权，然后刷新设备列表。部分机型需要安装对应的 Windows USB 驱动。
 
-如果投屏中途断开，请记录连接方式、断开前的投屏时长，以及设备是否仍在列表中。在“运行日志”中点击“复制脱敏日志”，检查内容后再提交。原始日志可能包含设备标识、IP 地址和本机路径。
+如果投屏中途断开，请记录连接方式、断开前的投屏时长，以及设备是否仍在列表中。在“运行日志”中点击“复制日志摘要”，检查内容后再提交。原始日志可能包含设备标识、IP 地址和本机路径。
 
 </details>
 
@@ -88,7 +89,7 @@ Veyra 采用便携式分发，内置 ADB、投屏引擎和 .NET Desktop Runtime�
 
 ## 构建与参与
 
-编译和测试步骤见 [Windows 构建指南](docs/building.md)。反馈问题时，请附上 Windows 和 Android 版本、连接方式、复现步骤及脱敏日志。提交代码时，请说明改动影响和测试方法。
+编译和测试步骤见 [Windows 构建指南](docs/building.md)。反馈问题时，请附上 Windows 和 Android 版本、连接方式、复现步骤及日志摘要。提交代码时，请说明改动影响和测试方法。
 
 [贡献指南](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [行为规范](CODE_OF_CONDUCT.md) · [更新记录](CHANGELOG.md)
 

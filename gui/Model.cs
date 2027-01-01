@@ -64,10 +64,14 @@ public record Profile
 
 public class Preferences
 {
-    public string Language { get; set; } = "en";
+    public string Language { get; set; } = "system";
     public string Theme { get; set; } = "跟随系统";
     public string Engine { get; set; } = "";
     public string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Veyra");
+    public List<string> RecentMedia { get; set; } = new();
+    public bool Rounded { get; set; } = true;
+    public string Outline { get; set; } = "青绿";
+    public bool FrameEnabled { get; set; }
     public string Format { get; set; } = "MP4";
     public double Width { get; set; } = 800;
     public double Height { get; set; } = 640;
@@ -83,11 +87,10 @@ public class Preferences
     public int Warmth { get; set; }
     public Picture? CustomPicture { get; set; }
     public bool NativeWheel { get; set; }
-    public bool RememberTitle { get; set; } = true;
-    public bool RememberToolbar { get; set; } = true;
-    public bool TitleFold { get; set; }
-    public bool SnappedFold { get; set; } = true;
-    public bool ToolFold { get; set; }
+    public bool CloseToTray { get; set; } = true;
+    public Dictionary<string, Picture> Pictures { get; set; } = new();
+    public string? SelectedPicture { get; set; }
+    public string? SelectedProfile { get; set; }
     public bool HideIdle { get; set; }
     public bool Toolbar { get; set; } = true;
     public Profile Current { get; set; } = new();
@@ -106,8 +109,16 @@ public class Preferences
             var file = Path.Combine(root, "Veyra", "settings.json");
             if (!File.Exists(file)) file = Path.Combine(root, "ScrcpyGui", "settings.json");
             if (!File.Exists(file)) return new();
-            var s = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(file));
-            if (s?.Current != null && s.Saved != null && s.Engine != null && s.Folder != null && s.Format is "MP4" or "MKV") return s;
+            var json = File.ReadAllText(file);
+            var s = JsonSerializer.Deserialize<Preferences>(json);
+            if (s != null)
+            {
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty(nameof(FrameEnabled),out _) &&
+                    doc.RootElement.TryGetProperty(nameof(Outline),out _)) s.FrameEnabled=s.Outline!="无";
+                if (s.Outline=="无") s.Outline="青绿";
+            }
+            if (s?.Current != null && s.Saved != null && s.Pictures != null && s.Engine != null && s.Folder != null && s.Format is "MP4" or "MKV") return s;
         }
         catch (Exception ex) { Debug.WriteLine(ex); }
         return new();
@@ -118,11 +129,6 @@ public class Preferences
         Directory.CreateDirectory(Path.GetDirectoryName(FileName)!);
         File.WriteAllText(FileName + ".tmp", JsonSerializer.Serialize(this, new JsonSerializerOptions { IgnoreReadOnlyProperties = true, WriteIndented = true }));
         File.Move(FileName + ".tmp", FileName, true);
-    }
-    public string Output(string kind, string ext)
-    {
-        Directory.CreateDirectory(Folder);
-        return Path.Combine(Folder, $"{kind}_{DateTime.Now:yyyyMMdd_HHmmss_fff}.{ext}");
     }
 }
 
@@ -205,7 +211,7 @@ public class Engine(string dir)
         device.Version = output.Split('\n')[0].Trim();
         device.Battery = Regex.Match(output, @"level:\s*(\d+)").Groups[1].Value;
     }
-    public async Task Capture(Device device, string target)
+    public async Task<byte[]> Capture(Device device)
     {
         using var p = Process.Start(StartInfo("adb.exe", ["-s", device.Serial, "exec-out", "screencap", "-p"]))!;
         using var timeout = new CancellationTokenSource(15000);
@@ -218,6 +224,6 @@ public class Engine(string dir)
         }
         catch { if (!p.HasExited) p.Kill(); throw; }
         if (p.ExitCode != 0 || data.Length < 8 || data.GetBuffer()[0] != 137) throw new IOException("截图失败 " + await err);
-        await File.WriteAllBytesAsync(target, data.ToArray());
+        return data.ToArray();
     }
 }

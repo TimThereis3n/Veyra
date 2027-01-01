@@ -44,7 +44,43 @@ public sealed partial class Session
 {
     readonly List<WindowMotion.Target> placements = new(4);
     WindowMotion.EventCallback? callback;
-    nint locationHook, moveHook;
+    nint locationHook, moveHook, minimizeHook;
+    bool minimized, restoring;
+    long restoreStarted;
+    void Minimize()
+    {
+        if (hwnd==0 || stopping || Native.IsIconic(hwnd)) return;
+        if (Native.ShowWindowAsync(hwnd,6))
+        {
+            minimized=true; restoreStarted=0;
+            HidePanels();
+        }
+    }
+    void HidePanels()
+    {
+        EndFlights();
+        rotationNote?.Hide();
+        outline?.Hide(); title?.Hide(); bar?.Hide(); overlay?.Hide(); captionEdge?.Hide(); toolEdge?.Hide();
+    }
+    bool WaitForRestore(nint h, Native.Rect bounds)
+    {
+        if (!minimized) return false;
+        long now = Environment.TickCount64;
+        if (restoreStarted == 0) restoreStarted = now;
+        var elapsed = now - restoreStarted;
+        // Do not add a presentation delay after SDL has repainted.
+        if (elapsed < 500 && (bounds.R <= bounds.L || bounds.B <= bounds.T ||
+            GetPropW(h,"Veyra.AwaitingRestore") != 0 || Native.IsIconic(h)))
+        {
+            tick.Interval = TimeSpan.FromMilliseconds(16);
+            return true;
+        }
+        tick.Interval = TimeSpan.FromMilliseconds(locationHook == 0 ? 40 : 300);
+        minimized = false;
+        restoring = true;
+        last = DateTime.Now;
+        return false;
+    }
     bool nativeMove, queued, disposed, following;
     DateTime nextWarning;
     int nativeOffsetX, nativeOffsetY;
@@ -54,6 +90,7 @@ public sealed partial class Session
         callback ??= WindowEvent;
         uint pid = (uint)process.Id;
         if (locationHook == 0) locationHook = WindowMotion.SetWinEventHook(0x800B, 0x800B, 0, callback, pid, 0, 0);
+        if (minimizeHook == 0) minimizeHook = WindowMotion.SetWinEventHook(0x16,0x17,0,callback,pid,0,0);
         if (moveHook == 0) moveHook = WindowMotion.SetWinEventHook(0xA, 0xB, 0, callback, pid, 0, 0);
         tick.Interval = TimeSpan.FromMilliseconds(locationHook == 0 ? 40 : 300);
     }
@@ -61,6 +98,12 @@ public sealed partial class Session
     void WindowEvent(nint hook, uint kind, nint h, int obj, int child, uint thread, uint time)
     {
         if (disposed || h != hwnd || h == 0 || obj != 0 || child != 0) return;
+        if (kind == 0x16)
+        {
+            minimized = true;
+            restoreStarted = 0;
+        }
+        if (kind == 0x17 && minimized) { restoreStarted = 0; }
         if (kind == 0xA)
         {
             nativeMove = true;
@@ -88,7 +131,8 @@ public sealed partial class Session
         tick.Stop();
         if (locationHook != 0) WindowMotion.UnhookWinEvent(locationHook);
         if (moveHook != 0) WindowMotion.UnhookWinEvent(moveHook);
-        locationHook = moveHook = 0;
+        if (minimizeHook != 0) WindowMotion.UnhookWinEvent(minimizeHook);
+        locationHook = moveHook = minimizeHook = 0;
     }
     void ResetPanels()
     {
@@ -96,6 +140,8 @@ public sealed partial class Session
         try
         {
             ClearEdges();
+            rotationNote?.Close(); rotationNote=null;
+            outline?.Close(); outline=null;
             title?.Close(); bar?.Close(); overlay?.Close();
         }
         finally

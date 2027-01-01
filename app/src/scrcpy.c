@@ -23,6 +23,7 @@
 #include "screen.h"
 #ifdef SC_GUI
 void sc_live_init(void);
+void sc_motion_finish(struct sc_screen *, bool);
 bool sc_live_wait(struct sc_screen *, SDL_Event *);
 void sc_live_close(struct sc_screen *);
 #endif
@@ -1101,6 +1102,9 @@ end:
 
         // Close the window immediately, because sc_screen_destroy() may only be
         // called once the video decoder thread is joined (it may take time)
+#ifdef SC_GUI
+        sc_motion_finish(&s->screen, ret == SCRCPY_EXIT_SUCCESS);
+#endif
         sc_screen_hide_window(&s->screen);
     }
 

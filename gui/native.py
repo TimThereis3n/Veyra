@@ -47,11 +47,11 @@ def compile(f):
 with cf.ThreadPoolExecutor(8) as pool:
     objs=list(pool.map(compile,sources))
 run(['windres','-Iapp','-Igui','gui/Veyra.rc','-O','coff','-o',b/'icon.o'])
-run(['gcc','-s','-static-libgcc','-o',b/'Veyra.Mirror.exe',*objs,b/'icon.o',*[dll/(i+'.dll') for i in ['SDL3','libusb-1.0','avformat-63','avcodec-63','avutil-61','swresample-7']],'-lws2_32','-lmingw32'])
+run(['gcc','-s','-static-libgcc','-o',b/'Veyra.Mirror.exe',*objs,b/'icon.o',*[dll/(i+'.dll') for i in ['SDL3','libusb-1.0','avformat-63','avcodec-63','avutil-61','swresample-7']],'-lws2_32','-lgdi32','-lmingw32'])
 print('Built',b/'Veyra.Mirror.exe')
 
 if '--test' in __import__('sys').argv:
-    run(['gcc',*flags,'-UNDEBUG','gui/tests/live.c',dll/'SDL3.dll',dll/'avutil-61.dll','-o',b/'probe.exe'])
+    run(['gcc',*flags,'-UNDEBUG','gui/tests/live.c',dll/'SDL3.dll',dll/'avutil-61.dll','-lgdi32','-o',b/'probe.exe'])
     env=dict(os.environ,PATH=str(dll.resolve())+os.pathsep+os.environ['PATH'])
     sp.run([b/'probe.exe'],env=env,check=True)
 

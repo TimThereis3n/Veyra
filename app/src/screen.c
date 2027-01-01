@@ -12,6 +12,10 @@
 #include "util/log.h"
 #include "util/sdl.h"
 
+#ifdef SC_GUI
+#include "gui_motion.h"
+#endif
+
 #define DISPLAY_MARGINS 96
 
 #define DOWNCAST(SINK) container_of(SINK, struct sc_screen, frame_sink)
@@ -291,6 +295,19 @@ sc_screen_render(struct sc_screen *screen, bool update_content_rect) {
     }
 
     SDL_Renderer *renderer = screen->renderer;
+#ifdef SC_GUI
+    if (turn.active && turn.alpha == 255) {
+        SDL_SetRenderDrawColor(renderer,82,88,92,255);
+        sc_sdl_render_clear(renderer);
+        sc_sdl_render_present(renderer);
+        return;
+    }
+    bool target = motion.phase == ENTERING || motion.phase == LEAVING;
+    if (target && !motion_target(screen)) {
+        motion_clear(screen->window, true);
+        target = false;
+    }
+#endif
     struct sc_screen_bg_color bg = screen->bg;
     SDL_SetRenderDrawColor(renderer, bg.r, bg.g, bg.b, 0);
     sc_sdl_render_clear(renderer);
@@ -353,6 +370,24 @@ sc_screen_render(struct sc_screen *screen, bool update_content_rect) {
     }
 
 end:
+#ifdef SC_GUI
+    if (turn.active) turn_mask(renderer);
+    if (target) {
+        SDL_SetRenderTarget(renderer, NULL);
+        if (motion.phase == LEAVING) return;
+        Uint64 now = SDL_GetTicks();
+        float t = (now - motion.start) / 280.f;
+        if (t < 1 && motion_draw(screen, t)) {
+            if (t >= .48f) SetPropW(motion.hwnd, MOTION_PROP, (HANDLE)2);
+            motion.next = now + 12;
+            return;
+        }
+        SDL_RenderTexture(renderer, motion.scene, NULL, NULL);
+        sc_sdl_render_present(renderer);
+        motion_clear(screen->window, true);
+        return;
+    }
+#endif
     sc_sdl_render_present(renderer);
 }
 
@@ -832,6 +867,9 @@ sc_screen_show_initial_window(struct sc_screen *screen) {
         sc_fps_counter_start(&screen->fps_counter);
     }
 
+#ifdef SC_GUI
+    motion_prepare(screen);
+#endif
     screen->window_shown = true;
     sc_sdl_show_window(screen->window);
     sc_screen_update_content_rect(screen);
@@ -929,6 +967,13 @@ resize_for_content(struct sc_screen *screen, struct sc_size old_content_size,
                                              new_content_size, true);
     assert(is_windowed(screen));
     set_aspect_ratio(screen, new_content_size);
+#ifdef SC_GUI
+    if (turn.active) {
+        if (!GetPropW(turn.hwnd,L"Veyra.FixedBounds"))
+            turn_target(target_size.width,target_size.height);
+        return;
+    }
+#endif
     sc_screen_set_window_size(screen, target_size);
 }
 
@@ -1016,6 +1061,16 @@ sc_screen_apply_frame(struct sc_screen *screen, bool can_resize) {
             sc_screen_track_resize(screen, new_content_size);
         }
 
+#ifdef SC_GUI
+        struct sc_size old = screen->content_size;
+        bool swapped = (old.width > old.height) != (new_content_size.width > new_content_size.height);
+        if (turn.active) turn_clear();
+        if (swapped && old.width && old.height && motion.phase == IDLE &&
+                !screen->flex_display && getenv("VEYRA_MOTION") &&
+                turn_begin(screen->window,SDL_GetTicks())) {
+            sc_screen_render(screen,false);
+        }
+#endif
         set_content_size(screen, new_content_size, can_resize);
         sc_screen_update_content_rect(screen);
     }
@@ -1041,6 +1096,23 @@ sc_screen_apply_frame(struct sc_screen *screen, bool can_resize) {
         return true;
     }
 
+#ifdef SC_GUI
+    if (turn.active) turn.ready = true;
+    // The window may keep its size when snapped or full-screen.
+    static int last_orientation;
+    int orientation = frame->width > frame->height ? 2 : 1;
+    if (orientation != last_orientation) {
+        HWND hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(screen->window),
+                                            SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+        if (hwnd && SetPropW(hwnd, L"Veyra.VideoOrientation", (HANDLE) (intptr_t) orientation)) {
+            last_orientation = orientation;
+        }
+    }
+    if (motion.phase == WAIT_FRAME) {
+        motion.phase = ENTERING;
+        motion.start = SDL_GetTicks();
+    }
+#endif
     sc_screen_render(screen, false);
     return true;
 }
@@ -1269,11 +1341,28 @@ sc_screen_handle_event(struct sc_screen *screen, const SDL_Event *event) {
             sc_screen_on_resize(screen, &event->window);
             return true;
 #endif
+#ifdef SC_GUI
+        case SDL_EVENT_WINDOW_MINIMIZED: {
+            HWND hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(screen->window),
+                                                SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+            if (hwnd) SetPropW(hwnd, L"Veyra.AwaitingRestore", (HANDLE) 1);
+            return true;
+        }
+#endif
         case SDL_EVENT_WINDOW_RESTORED:
             if (screen->video && is_windowed(screen)) {
                 apply_pending_resize(screen);
                 sc_screen_render(screen, true);
             }
+#ifdef SC_GUI
+            // Let the companion panels reappear only after restoring the video.
+            if (screen->video && !is_windowed(screen)) sc_screen_render(screen, true);
+            {
+                HWND hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(screen->window),
+                                                    SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+                if (hwnd) RemovePropW(hwnd, L"Veyra.AwaitingRestore");
+            }
+#endif
             return true;
         case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
             LOGD("Switched to fullscreen mode");
@@ -1445,6 +1534,55 @@ sc_screen_convert_window_to_frame_coords(struct sc_screen *screen,
 }
 
 #ifdef SC_GUI
+// Keep the entrance moving even when Android sends only one still frame.
+bool
+sc_motion_tick(struct sc_screen *s) {
+    Uint64 now = SDL_GetTicks();
+    if (turn.active && now >= turn.next) {
+        if (SDL_GetWindowFlags(s->window) & SDL_WINDOW_MINIMIZED) {
+            turn_clear();
+        } else {
+            if (!is_windowed(s) || GetPropW(turn.hwnd,L"Veyra.FixedBounds")) turn.resize=false;
+            turn_step(now);
+            sc_screen_render(s,true);
+        }
+    }
+    viewer_corners(s, now);
+    if (motion.phase == WAIT_FRAME && now - motion.start > 1500)
+        motion_clear(s->window, true);
+    if (motion.phase == ENTERING && now >= motion.next)
+        sc_screen_render(s, false);
+    return turn.active || motion.phase == ENTERING || motion.phase == WAIT_FRAME;
+}
+
+void
+sc_motion_finish(struct sc_screen *s, bool success) {
+    if (turn.active) { turn_clear(); return; }
+    if (motion.phase != IDLE) {
+        motion_clear(s->window, false);
+        return;
+    }
+    if (!success || !getenv("VEYRA_MOTION") || !s->window_shown || !s->video
+            || (SDL_GetWindowFlags(s->window) & SDL_WINDOW_FULLSCREEN)
+            || !s->frame || !s->frame->data[0]) return;
+    motion.hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(s->window),
+                                        SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    if (!motion.hwnd || GetPropW(motion.hwnd, SKIP_EXIT_PROP)
+            || IsIconic(motion.hwnd)) return;
+    motion.phase = LEAVING;
+    sc_screen_render(s, false);
+    if (!motion.scene) return;
+    motion_soften(s, SDL_GetWindowDisplayScale(s->window));
+    Uint64 start = SDL_GetTicks();
+    for (;;) {
+        float t = (SDL_GetTicks() - start) / 180.f;
+        if (t >= 1 || !motion_draw(s, t)) break;
+        SDL_Delay(8);
+    }
+    SDL_SetWindowOpacity(s->window, 0);
+    motion_clear(s->window, false);
+}
+
 void
 sc_live_redraw(struct sc_screen *screen) {
     extern const AVFrame *sc_live_picture(const AVFrame *);

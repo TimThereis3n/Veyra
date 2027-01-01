@@ -42,11 +42,17 @@ static class Checks
         Expect(Session.LineBounds("顶部", new Rect(0,0,96,64),2) == new Rect(8,4,80,6), "title endpoint");
         Expect(defaults.Theme == "跟随系统" && defaults.Name == "均衡模式", "first start");
         defaults.Current.Audio = false;
+        defaults.Pictures["Test"] = new(80,95,90,11);
+        var saved = JsonSerializer.Deserialize<Preferences>(JsonSerializer.Serialize(defaults))!;
+        Picture.Apply(saved,"Test");
+        Expect(Picture.NameOf(saved) == "Test" && saved.CloseToTray && saved.Current == defaults.Current, "isolated picture profile");
         Expect(defaults.Name == "自定义", "profile changes");
         var command = Engine.Locate("").StartInfo("scrcpy.exe", a);
         Expect(command.ArgumentList.SequenceEqual(a) && !command.UseShellExecute, "native argument boundaries");
         Expect(Session.IsLocked("KeyguardServiceDelegate\n showing=true\n secure=true") && !Session.IsLocked("showing=true") && !Session.IsLocked("KeyguardServiceDelegate\n showing=false"), "keyguard status");
-        Expect(defaults.Language == "en" && JsonSerializer.Deserialize<Preferences>("{}")!.Language == "en", "English on first launch and migration");
+        Expect(defaults.Language == "system" && JsonSerializer.Deserialize<Preferences>("{}")!.Language == "system", "system language on first launch");
+        Expect(UseChinese("system",0x0804) && UseChinese("system",0x0404) && !UseChinese("system",0x0409)
+            && !UseChinese("system",0x040c) && !UseChinese("en",0x0804) && UseChinese("zh-CN",0x0409),"Windows display language and overrides");
         var packed = (int)Session.CaptionPoint(new Native.Point { X = -1921, Y = -320 });
         Expect((short)packed == -1921 && (short)(packed >> 16) == -320, "signed caption coordinates");
         Expect(Session.CaptionPoint(new Native.Point { X = -1, Y = 42 }) == 0x002affff, "cross-monitor drag");
@@ -77,14 +83,34 @@ static class Checks
         var endpoints = WirelessForm.Services("List of discovered mdns services\nphone _adb-tls-pairing._tcp 192.168.1.8:41022\nphone\t_adb-tls-connect._tcp\t192.168.1.8:42345\r\nphone _adb-tls-connect._tcp. 192.168.1.8:42345");
         Expect(endpoints.SequenceEqual(new[]{"192.168.1.8:42345"}), "exclude pairing service");
         var form = new WirelessForm(Engine.Locate(""));
+        bool emptyRejected = false;
+        try { _ = form.Address; }
+        catch (Exception e) when (English.ContainsKey(e.Message)) { emptyRejected = true; }
+        Expect(emptyRejected, "wireless placeholder is never submitted");
         form.Populate(endpoints);
         Expect(form.Address == endpoints[0], "discovery fill");
         form.Populate(["192.168.1.8:43333"]);
         Expect(form.Address.EndsWith(":43333"), "refresh port");
         Expect(WirelessForm.ConnectError("already connected to 192.168.1.8:43333") == null &&
                WirelessForm.ConnectError("failed to authenticate") != null, "wireless results");
+        var mediaDir=Directory.CreateTempSubdirectory("VeyraMedia");
+        try
+        {
+            var target=Path.Combine(mediaDir.FullName,"test.png");
+            var output=Destination.Create(target);
+            File.WriteAllText(output.Temporary,"test");
+            output.Finish();
+            Expect(File.ReadAllText(target)=="test","media save");
+            var raced=Destination.Create(target);
+            File.WriteAllText(raced.Temporary,"second");
+            File.SetLastWriteTimeUtc(target,DateTime.UtcNow.AddMinutes(-1));
+            try { raced.Finish(); throw new Exception("changed file overwritten"); } catch (IOException) {}
+            Expect(File.ReadAllText(target)=="test","media race");
+        }
+        finally { mediaDir.Delete(true); }
         var w = new Main();
-        Expect(w.Title == "Veyra" && w.Icon != null && App.Version == "1.0.0-beta.1", "brand");
+        CheckStartup();
+        Expect(w.Title == "Veyra" && w.Icon != null && App.Version == "1.0.0-beta.2", "brand");
         Expect(w.selected!.Friendly == "My Pixel 9", "model label");
         w.Log("设备消息", "DEMO0001 192.0.2.2:12345", @"C:\Users\Private\video.mp4");
         w.Log("ERROR Private");
@@ -95,6 +121,12 @@ static class Checks
         foreach (var theme in new[] { "浅色", "深色" })
         {
             App.Settings.Theme = theme; App.Theme(); w.ThemeIcon();
+            var splash = new StartupMotion();
+            splash.Draw(390);
+            Snapshot((FrameworkElement)splash.Content, 345, 84, "-opening");
+            splash.Draw(730);
+            Snapshot((FrameworkElement)splash.Content, 345, 84, "-logo");
+            splash.Close();
             var sample = new Session(w, new Device("sample", "device", "Demo"), new(), Engine.Locate(""), false);
             CheckEdges(sample);
             sample.CheckFlight();
@@ -140,6 +172,20 @@ static class Checks
             var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bmp));
             using (var stream = File.Create((App.Dark ? "dark" : "light") + "-toolbar.png")) encoder.Save(stream);
             bar.Close();
+            var priorDock = App.Settings.Dock;
+            foreach (var side in new[] {"右侧","底部","左侧","顶部"})
+            {
+                App.Settings.Dock=side;
+                var compactBar=sample.MakeBar(true);
+                var body=(FrameworkElement)compactBar.Content;
+                if (side=="底部") sample.SetCollapseAngle(Session.ToolAngle(side,true));
+                Snapshot(body,(int)compactBar.Width,(int)compactBar.Height,"-wrap-"+side);
+                Expect(FindButtons(body).Count()==14,"wrapped toolbar "+side);
+                sample.LayoutBar(.5,side is "顶部" or "底部");
+                Snapshot(body,side is "顶部" or "底部" ? 480 : 64,side is "顶部" or "底部" ? 64 : 480,"-turn-"+side);
+                compactBar.Close();
+            }
+            App.Settings.Dock=priorDock;
             foreach (var n in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
             {
                 if (n == 7) w.selected = null; else w.Sample();
@@ -147,7 +193,7 @@ static class Checks
                 w.LayoutFor(520); root.Measure(new Size(520, 480));
                 root.Arrange(new Rect(0, 0, 520, 480)); root.UpdateLayout();
                 Expect(root.ActualWidth <= 520 && root.ActualHeight <= 480, "minimum size");
-                if (n == 0 || n == 6) Snapshot(root, 520, 480, "compact" + n);
+                if (n is 0 or 1 or 5 or 6) Snapshot(root, 520, 480, "compact" + n);
                 w.LayoutFor(1000);
                 root.Measure(new Size(1000, 710)); root.Arrange(new Rect(0, 0, 1000, 710)); root.UpdateLayout();
                 var image = new RenderTargetBitmap(1000, 710, 96, 96, PixelFormats.Pbgra32);
@@ -157,15 +203,23 @@ static class Checks
             }
         }
         w.VerifyLanguage();
+        App.Settings.Theme = "浅色"; App.Theme(); w.ThemeIcon();
+        w.VerifyLanguage();
         w.RunScenarios();
-        File.WriteAllText("passed.txt", "Brand, settings import, device recheck, display modes, picture editors, hidden opening handoff, edge animation, dock directions, localization, native drag coordinates, device and lock parsing, CLI, themes, compact layouts, editing, cancel, restart and recording passed.");
+        File.WriteAllText("passed.txt", "Media writes and overwrite protection, viewer frame, tray labels, independent picture profiles, detail views, keycaps, brand, startup handoff, settings import, device recheck, display modes, picture editors, hidden opening handoff, edge animation, dock directions, localization, native drag coordinates, device and lock parsing, CLI, themes, compact layouts, editing, cancel, restart and recording passed.");
     }
     static ComboBox? FindPictureMode(DependencyObject parent)
     {
-        if (parent is ComboBox c && System.Windows.Automation.AutomationProperties.GetName(c) == T("画面模式")) return c;
+        if (parent is ComboBox c && System.Windows.Automation.AutomationProperties.GetName(c) == T("画面方案")) return c;
         for (int i=0; i<VisualTreeHelper.GetChildrenCount(parent); i++)
             if (FindPictureMode(VisualTreeHelper.GetChild(parent, i)) is { } mode) return mode;
         return null;
+    }
+    static IEnumerable<Button> FindButtons(DependencyObject parent)
+    {
+        if (parent is Button button) { yield return button; yield break; }
+        for (int i=0;i<VisualTreeHelper.GetChildrenCount(parent);++i)
+            foreach (var child in FindButtons(VisualTreeHelper.GetChild(parent,i))) yield return child;
     }
     static IEnumerable<TextBox> FindInputs(DependencyObject parent)
     {
@@ -179,6 +233,33 @@ static class Checks
         for (int i=0; i<VisualTreeHelper.GetChildrenCount(parent); i++)
             foreach (var child in FindSliders(VisualTreeHelper.GetChild(parent,i))) yield return child;
     }
+    static void CheckStartup()
+    {
+        var splash = new StartupMotion();
+        var target = new Window { Width = 64, Height = 64, ShowActivated = false, ShowInTaskbar = false };
+        foreach (var window in new Window[] { splash, target })
+        {
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            window.Left = window.Top = -20000;
+        }
+        var frame = new DispatcherFrame();
+        var watch = Stopwatch.StartNew();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        timer.Tick += (_, _) =>
+        {
+            if (watch.ElapsedMilliseconds > 4000 ||
+                (!splash.IsVisible && target.IsVisible && target.Opacity == 1))
+                frame.Continue = false;
+        };
+        splash.Play(target);
+        timer.Start();
+        Dispatcher.PushFrame(frame);
+        timer.Stop();
+        if (splash.IsVisible || !target.IsVisible || target.Opacity != 1)
+            throw new Exception("Startup handoff failed");
+        target.Close();
+    }
+
     static void CheckEdges(Session live)
     {
         static void Settle()
@@ -223,6 +304,13 @@ static class Checks
                 if (angle != (i == 4 ? 90 : 90*i)) throw new Exception("wrong arrow");
                 if (Math.Min(pill.Width,pill.Height) != (open ? 28 : 3)) throw new Exception($"edge animation {open} {pill.Width} {pill.Height}");
             }
+        }
+        var bottom = (Viewbox)((Border)((Grid)row.Children[1]).Children[0]).Child;
+        foreach (bool inside in new[] {true,false})
+        {
+            handles[1].PointTo(Session.ToolAngle("底部",inside));
+            if (((RotateTransform)bottom.RenderTransform).Angle != (inside ? 270 : 90))
+                throw new Exception("Bottom edge direction");
         }
         foreach (var handle in handles) handle.Panel.Close();
         foreach (var panel in new[] { live.TitleWindow(), live.MakeBar() })
@@ -282,7 +370,7 @@ public partial class Main
         }
         Sample(); LayoutFor(800);
         var originalArgs = P.Args(selected!.Serial);
-        Log("设备就绪", "Pixel 9"); Log("ADB 异常，请查看运行日志");
+        Log("设备就绪", "Pixel 9"); Log("ADB 异常，详情见运行日志");
         LaunchOrStop(false); var live = Active!;
         foreach (var code in new[] { "en", "zh-CN", "en" })
         {
@@ -290,13 +378,36 @@ public partial class Main
             LanguageChanged(code);
             Checks.Snapshot(root, 1000, 1350, code + "-about");
             ShowPage(1);
-            Checks.Snapshot(root, 800, 1490, code + "-picture");
+            LayoutFor(1000);
+            var groups = sections.Select(section=>SectionCards(section.Anchor).Count()).ToArray();
+            if (!groups.SequenceEqual(new[]{5,2,1})) throw new Exception("Section groups " + string.Join(",",groups));
+            Checks.Snapshot(root, 1000, 1660, code + "-picture");
+            var note = live.RotationNote();
+            Checks.Snapshot((FrameworkElement)note.Content,310,Chinese ? 34 : 52,code+"-rotation-failure");
+            note.Close();
+            var toolsBody = live.ToolsBody(()=>{});
+            Checks.Snapshot(toolsBody,294,330,code+"-tools"); Inspect(toolsBody);
+            var trayBody = TrayBody(()=>{});
+            Checks.Snapshot(trayBody,266,380,code+"-tray"); Inspect(trayBody);
+            foreach (var p in new Profile?[]{P,null})
+            {
+                var rows = Box(DetailRows(p));
+                Checks.Snapshot(rows,400,p == null ? 160 : 490,code+(p == null ? "-color" : "-profile")); Inspect(rows);
+            }
+            LayoutFor(520);
+            ShowPage(5); Checks.Snapshot(root,520,890,code+"-keys"); Inspect(root);
+            ShowPage(1); Checks.Snapshot(root,520,1720,code+"-compact"); Inspect(root);
+            LayoutFor(800);
             if (brand.TranslatePoint(new Point(), root).X > 24) throw new Exception("Brand header alignment");
             if (Active != live || !originalArgs.SequenceEqual(P.Args(selected!.Serial))) throw new Exception("Session changed");
             CheckText(DisplayLog());
             var wifi = new WirelessForm(engine);
+            wifi.Populate([]);
+            var wifiPanel = Box(wifi.Body, "Bg", 0, 0);
+            Checks.Snapshot(wifiPanel, 416, 180, code+"-wifi-empty");
+            Inspect(wifi.Body);
             wifi.Populate(["192.168.1.8:42345"]);
-            Checks.Snapshot(wifi.Body,416,240,code+"-wifi");
+            Checks.Snapshot(wifiPanel,416,240,code+"-wifi");
             Inspect(wifi.Body);
             if (JsonSerializer.Deserialize<Preferences>(JsonSerializer.Serialize(s))!.Language != code) throw new Exception("Language preference");
             for (int i = 0; i < 7; i++)
@@ -335,19 +446,28 @@ public partial class Main
         Check(Dirty && P.Fps == "60 FPS" && Active.Profile.Fps == "60 FPS", "isolation");
         ShowPage(0); ShowPage(6);
         Checks.Snapshot(root, 520, 480, "blocked");
-        Check(page == 1 && Dirty && content.VerticalOffset >= content.ScrollableHeight - 1, "repeat navigation");
+        Check(page == 1 && Dirty && apply!.TranslatePoint(new Point(),content).Y + apply.ActualHeight <= content.ActualHeight && cancel!.TranslatePoint(new Point(),content).Y >= 0, "repeat navigation");
         Resolve(false);
         Check(!Dirty && Active.Profile.Fps == "60 FPS", "cancel");
         BeginEdit(new Profile { Fps = "90 FPS" }); Resolve(true);
         Check(!Dirty && Active?.Profile.Fps == "90 FPS" && P.Fps == "90 FPS", "apply");
         Active!.Stop(); LaunchOrStop(true); BeginEdit(new Profile());
         Check(Active!.Recording && draft == null, "recording");
+        var trayView = TrayBody(()=>{});
+        Checks.Snapshot(trayView,266,357,"-recording-tray");
+        var actions = ((StackPanel)trayView.Child).Children.OfType<Button>()
+            .Select(System.Windows.Automation.AutomationProperties.GetName).ToArray();
+        Check(actions.Contains(Chinese ? "结束录制" : "Stop recording") &&
+            actions.Contains(Chinese ? "结束投屏" : "Stop mirroring") &&
+            !actions.Contains(T("开始录制")), "recording tray actions");
         Active.Stop(); ShowPage(6); Check(page == 6, "navigation");
     }
 }
 
 public sealed partial class Session
 {
+    [System.Runtime.InteropServices.DllImport("user32", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern nint RemovePropW(nint handle,string key);
     internal void CheckFlight()
     {
         if (!App.Testing) throw new InvalidOperationException();
@@ -359,7 +479,34 @@ public sealed partial class Session
         edge.Slot = App.Dark ? new Rect(x-40,y+298,32,48) : new Rect(x+136,y,48,32);
         try
         {
+            EdgeHandle? probe = null;
+            try
+            {
+                var boundsForEdge = new Native.Rect { L=x, T=y, R=x+320, B=y+640 };
+                void ShowLine() => ShowEdge(ref probe,!App.Dark,edge.Side,boundsForEdge,1,0);
+                ShowLine();
+                var first = probe!;
+                first.SetHot(true);
+                first.Panel.UpdateLayout();
+                first.Hide();
+                ShowLine();
+                if (probe == first || probe!.HasShownButton || !probe.Panel.IsVisible)
+                    throw new Exception("Reused stale edge button surface");
+                var line = probe;
+                ShowLine();
+                if (line != probe) throw new Exception("Recreated visible edge");
+            }
+            finally
+            {
+                hoverTimer.Stop();
+                hoverTimer.Tick -= PollEdges;
+                probe?.Panel.Close();
+            }
             Stage(panel,x,y,w,h);
+            if (App.Dark) bar = panel; else title = panel;
+            var target = new Native.Rect { L=x, T=y, R=x+320, B=y+640 };
+            EdgeHandle? activeEdge = edge;
+            void AlignLine() => ShowEdge(ref activeEdge,!App.Dark,edge.Side,target,1,0);
             foreach (var opening in new[]{false,true})
             {
                 if (opening)
@@ -371,19 +518,68 @@ public sealed partial class Session
                         (panel.IsVisible || !flights.ContainsKey(panel)))
                         throw new Exception("Real panel shown before opening flight");
                 }
-                else Fly(panel, edge, false);
+                else
+                {
+                    AlignLine();
+                    if (SystemParameters.ClientAreaAnimation && (!flights.ContainsKey(panel) || edge.Panel.IsVisible))
+                        throw new Exception("Edge visible before collapse");
+                }
                 var frame = new DispatcherFrame();
                 var watch = Stopwatch.StartNew();
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(15) };
                 timer.Tick += (_,_) =>
                 {
+                    if (!opening && flights.ContainsKey(panel))
+                    {
+                        AlignLine();
+                        if (edge.Panel.IsVisible) throw new Exception("Edge visible during collapse");
+                    }
                     if (flights.Count == 0 || watch.ElapsedMilliseconds > 2000) frame.Continue = false;
                 };
                 timer.Start();
                 Dispatcher.PushFrame(frame);
                 timer.Stop();
+                if (!opening)
+                {
+                    AlignLine();
+                    if (!edge.Panel.IsVisible) throw new Exception("Missing line after collapse");
+                    edge.Hide();
+                    hoverTimer.Stop();
+                    hoverTimer.Tick -= PollEdges;
+                }
                 if (panel.IsVisible != opening || flights.Count != 0 || panel.Opacity != 1)
                     throw new Exception("Panel handoff failed " + opening);
+            }
+            minimized = true;
+            HidePanels();
+            var id = new System.Windows.Interop.WindowInteropHelper(panel).Handle;
+            var bounds = new Native.Rect { L=x, T=y, R=x+w, B=y+h };
+            if (panel.IsVisible) throw new Exception("early panel restore");
+            SetPropW(id,"Veyra.AwaitingRestore",1);
+
+            if (!WaitForRestore(id,bounds)) throw new Exception("restore before engine repaint");
+            RemovePropW(id,"Veyra.AwaitingRestore");
+            if (WaitForRestore(id,bounds)) throw new Exception("restore after repaint");
+            Present(panel,x,y,w,h,!App.Dark);
+            if (!panel.IsVisible || flights.Count != 0) throw new Exception("restore replayed edge animation");
+            restoring = false;
+            var originalOutline = s.Outline; var enabled=s.FrameEnabled;
+            var originalRound = s.Rounded;
+            try
+            {
+                hwnd=id; s.FrameEnabled=true; s.Outline="青绿"; s.Rounded=true;
+                StyleViewer(bounds,1);
+                if (outline?.IsVisible != true || shape.radius!=12 ||
+                    (GetWindowLongW(new System.Windows.Interop.WindowInteropHelper(outline).Handle,-20)&0x20)==0)
+                    throw new Exception("Viewer border hit testing");
+                snapped=true; StyleViewer(bounds,1);
+                if (outline.IsVisible || shape.radius!=0) throw new Exception("Snapped window shape");
+            }
+            finally
+            {
+                snapped=false;
+                outline?.Close(); outline=null; hwnd=0;
+                s.FrameEnabled=enabled; s.Outline=originalOutline; s.Rounded=originalRound;
             }
         }
         finally { EndFlights(); panel.Close(); edge.Panel.Close(); }

@@ -1,4 +1,4 @@
-# Veyra 1.0.0-beta.1 for Windows
+# Veyra 1.0.0-beta.2 for Windows
 
 ![Veyra](docs/Veyra.png)
 
@@ -8,7 +8,7 @@ Mirror and control Android devices over USB or paired Wi-Fi. Veyra supports Wind
 
 ## Run the portable edition
 
-1. Extract `Veyra-1.0.0-beta.1-win-x64.zip` to a writable folder. Keep all subfolders in place and run **Veyra.exe**.
+1. Extract `Veyra-1.0.0-beta.2-win-x64.zip` to a writable folder. Keep all subfolders in place and run **Veyra.exe**.
 2. Enable USB debugging on your phone. Connect a USB data cable and approve the request if you trust this computer. Some phones require a Windows USB driver.
 3. In **Devices**, select your phone and click **Mirror** or **Record**.
 
@@ -16,9 +16,13 @@ To connect over Wi-Fi, pair the phone with ADB first. Open **Connect via Wi-Fi**
 
 The ZIP includes the .NET 10 Desktop Runtime, ADB, the original scrcpy client and the enhanced Veyra client. To change the interface language, open **Settings → Language**.
 
+On first launch, Veyra follows the Windows app theme and display language. Chinese locales use Simplified Chinese. Other locales use English.
+
+Closing the dashboard keeps the session running by default. To quit, choose **Exit Veyra** in the tray menu. Choose a save location after capturing a screenshot or stopping a recording. Canceling discards the screenshot but keeps the video in the original recording folder.
+
 ## Picture and mouse controls
 
-Open **Mirroring → Live picture controls** or select **More actions → Picture mode** on the floating toolbar. Choose Standard, Low blue light, Eye comfort, Night, Paper or Vivid. Select Custom to restore your last manual adjustments.
+Open **Mirroring → Picture settings** or select **More actions → Picture profile** on the floating toolbar. Choose Standard, Low blue light, Eye comfort, Night, Paper or Vivid. Select Custom to restore your last manual adjustments.
 
 Changes apply immediately to all mirror windows. Colors on your phone and in recordings stay the same.
 
@@ -29,7 +33,7 @@ Smart touch converts mouse wheel movements into swipes at the pointer. If Smart 
 - If Veyra has no settings file yet, it tries to import your previous scrcpy GUI settings, including the recordings folder. Open **Recordings** to check the folder location.
 - Veyra stores settings and connection diagnostics in `%LOCALAPPDATA%\Veyra`.
 - If the mirror goes black when the phone locks, unlock your phone directly. Certain apps also restrict screen capture.
-- We are investigating intermittent disconnects. Note the connection type and session duration. Select **Logs → Copy sanitized log** and review the text before sharing. Raw logs can contain IP addresses, file paths and device IDs.
+- We are investigating intermittent disconnects. Note the connection type and session duration. Select **Logs → Copy log summary** and review the text before sharing. Raw logs can contain IP addresses, file paths and device IDs.
 
 ## Source and license
 

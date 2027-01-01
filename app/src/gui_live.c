@@ -8,6 +8,7 @@
 
 // One GUI session per process. All reads and gesture updates use the SDL thread.
 static const volatile uint32_t *settings;
+static volatile LONG *rotation_ack;
 static uint32_t picture;
 static AVFrame *scratch;
 static struct {
@@ -176,23 +177,52 @@ void sc_live_redraw(struct sc_screen *s);
 void sc_live_init(void) {
     const char *key = getenv("SCRCPY_GUI_LIVE");
     if (!key) return;
-    HANDLE map = OpenFileMappingA(FILE_MAP_READ, FALSE, key);
+    bool direct = getenv("VEYRA_LIVE_ROTATE") != NULL;
+    DWORD access = direct ? FILE_MAP_WRITE : FILE_MAP_READ;
+    HANDLE map = OpenFileMappingA(access, FALSE, key);
     if (!map) return;
-    settings = MapViewOfFile(map, FILE_MAP_READ, 0, 0, 8);
+    void *view = MapViewOfFile(map, access, 0, 0, direct ? 16 : 8);
+    settings = view;
+    if (view && direct) {
+        rotation_ack = (volatile LONG *)view + 3;
+        InterlockedExchange(rotation_ack, 1); // Ready. Request IDs start at 2.
+    }
     CloseHandle(map);
     if (settings) build_lut(picture = settings[0]);
 }
 
+// Consume each toolbar request once, on the same thread as Alt+R.
+static void
+live_rotate(struct sc_screen *s) {
+    if (!rotation_ack) return;
+    LONG id = (LONG) settings[2];
+    if (id < 2 || *rotation_ack == id || *rotation_ack == -id) return;
+    struct sc_control_msg msg = {.type = SC_CONTROL_MSG_TYPE_ROTATE_DEVICE};
+    bool queued = s->video && !s->paused && !s->camera && !s->disconnected
+               && s->controller && sc_controller_push_msg(s->controller, &msg);
+    InterlockedExchange(rotation_ack, queued ? id : -id);
+}
+
+bool sc_motion_tick(struct sc_screen *s);
+
 bool sc_live_wait(struct sc_screen *s, SDL_Event *event) {
-    if (!settings) return SDL_WaitEvent(event);
+    if (!settings) {
+        // A failed live-settings mapping must not strand a transparent window.
+        while (sc_motion_tick(s)) {
+            if (SDL_WaitEventTimeout(event, 8)) return true;
+        }
+        return SDL_WaitEvent(event);
+    }
     for (;;) {
+        live_rotate(s);
         uint32_t value = settings[0];
         if (picture != value) {
             build_lut(picture = value);
             sc_live_redraw(s);
         }
         advance(s, SDL_GetTicks());
-        if (!SDL_WaitEventTimeout(event, swipe.active ? 8 : 24)) continue;
+        bool animating = sc_motion_tick(s);
+        if (!SDL_WaitEventTimeout(event, (animating || swipe.active) ? 8 : 24)) continue;
         if (event->type == SDL_EVENT_MOUSE_WHEEL && wheel(s, &event->wheel)) continue;
         if (swipe.active) {
             switch (event->type) {
@@ -212,6 +242,7 @@ bool sc_live_wait(struct sc_screen *s, SDL_Event *event) {
 void sc_live_close(struct sc_screen *s) {
     if (settings) {
         finish(s);
+        rotation_ack = NULL;
         UnmapViewOfFile((const void *)settings);
         settings = NULL;
         av_frame_free(&scratch);

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="20" viewBox="0 0 180 24" role="img" aria-label="Windows x64 1.0.0-beta.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="20" viewBox="0 0 180 24" role="img" aria-label="Windows x64 1.0.0-beta.2">
  <rect width="180" height="24" rx="5" fill="#273941"/>
  <path d="M92 0h83q5 0 5 5v14q0 5-5 5H92z" fill="#087965"/>
- <g fill="white" font-family="Segoe UI,Arial,sans-serif" font-size="12" text-anchor="middle"><text x="46.0" y="16">Windows x64</text><text x="136" y="16">1.0.0-beta.1</text></g>
+ <g fill="white" font-family="Segoe UI,Arial,sans-serif" font-size="12" text-anchor="middle"><text x="46.0" y="16">Windows x64</text><text x="136" y="16">1.0.0-beta.2</text></g>
 </svg>

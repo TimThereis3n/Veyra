@@ -9,7 +9,7 @@ body:
     id: environment
     attributes:
       label: Veyra / Windows / Android
-      placeholder: "1.0.0-beta.1, Windows 11 x64 150%, Android 16, bundled engine"
+      placeholder: "1.0.0-beta.2, Windows 11 x64 150%, Android 16, bundled engine"
     validations:
       required: true
   - type: dropdown
@@ -29,6 +29,6 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Optional sanitized log / 可选脱敏日志
-      description: Select Logs → Copy sanitized log (Copy safe log in beta.1). Review the text before sharing. 请在“运行日志”中点击“复制脱敏日志”，检查内容后再提交。
+      label: Optional sanitized log / 可选日志摘要
+      description: Select Logs → Copy log summary (Copy safe log in beta.1). Review the text before sharing. 请在“运行日志”中点击“复制日志摘要”，检查内容后再提交。
       render: text

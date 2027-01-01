@@ -126,7 +126,13 @@ public sealed partial class Session
             fade.Completed += (_,_) =>
             {
                 if (!Active()) return;
-                if (!open) { EndFlight(panel); return; }
+                if (!open)
+                {
+                    EndFlight(panel);
+                    // Resolve the latest fold, dock and minimize state before showing the line.
+                    if (!App.Testing) QueueAlignment();
+                    return;
+                }
                 // Leave the final frame in place until the real panel has repainted.
                 RevealPanel();
                 var retire = Tween(1, 0, 65);

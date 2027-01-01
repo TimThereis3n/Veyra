@@ -12,7 +12,7 @@ if sys.argv[2]=='--prepare':
     if set(dest.iterdir())!={app}: raise ValueError('Expected a fresh single-file publish directory')
     engine(runtime)
     shutil.copyfile(ROOT/'gui/obj/native/Veyra.Mirror.exe',client)
-    shutil.copyfile(ROOT/'gui/Brand/veyra-256.png',runtime/'Veyra.png')
+    shutil.copyfile(ROOT/'gui/Brand/phone-256.png',runtime/'Veyra.png')
     (dest/'docs').mkdir()
     shutil.copyfile(ROOT/'docs/Veyra.png',dest/'docs/Veyra.png')
     for f in ('LICENSE','THIRD_PARTY_NOTICES.md','UPSTREAM.md'):

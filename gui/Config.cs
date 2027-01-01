@@ -46,6 +46,7 @@ public partial class Main
 
     Profile? draft, original;
     Session? editingSession;
+    string? draftProfile;
     Button? cancel, apply;
 
     internal bool Dirty => draft != null && draft != original;
@@ -53,6 +54,7 @@ public partial class Main
     {
         if (Active is not { } a || a.Recording || a.Busy || draft != null) return;
         editingSession = a;
+        draftProfile = s.SelectedProfile;
         original = a.Profile with { };
         draft = (preset ?? original) with { };
         Render(1);
@@ -61,8 +63,7 @@ public partial class Main
     {
         if (!Dirty) return false;
         content.UpdateLayout();
-        content.ScrollToEnd();
-        apply!.BringIntoView();
+        content.ScrollToVerticalOffset(Math.Max(0, apply!.TranslatePoint(new Point(),area).Y + apply.ActualHeight + 16 - content.ViewportHeight));
         _ = Warn(cancel!, apply, ++warning);
         return true;
     }
@@ -98,11 +99,12 @@ public partial class Main
         var target = editingSession;
         if (commit && target == Active && target != null && (target.Recording || target.Busy))
         {
-            Error("暂时无法应用更改，请取消或稍后重试"); return;
+            Error("暂时无法应用更改，请稍后重试"); return;
         }
         draft = original = null; editingSession = null;
         if (commit)
         {
+            s.SelectedProfile = draftProfile;
             s.Current = next with { }; Save();
             if (target != null && target == Active) target.Restart(next, false);
             else Notice("投屏已结束，配置将在下次投屏时生效");
@@ -115,7 +117,13 @@ public partial class Main
         var p = draft ?? a?.Profile ?? P;
         bool locked = a != null && draft == null;
 
-        string Name() => s.Profiles.FirstOrDefault(k => k.Value == p).Key ?? "自定义";
+        string? Selected() => draft == null ? s.SelectedProfile : draftProfile;
+        void SelectProfile(string? key)
+        {
+            if (draft == null) s.SelectedProfile = key;
+            else draftProfile = key;
+        }
+        string Name() => Selected() is string key && s.Saved.GetValueOrDefault(key) == p ? key : s.Profiles.FirstOrDefault(k => k.Value == p).Key ?? "自定义";
         void RefreshForm()
         {
             var offset = content.VerticalOffset; Render(1); content.ScrollToVerticalOffset(offset);
@@ -123,6 +131,7 @@ public partial class Main
         var combo = Select(s.Profiles.Keys.Append("自定义"), Name(), v =>
         {
             if (!s.Profiles.TryGetValue(v, out var preset)) { RefreshForm(); return; }
+            SelectProfile(v);
             if (draft != null) draft = preset with { };
             else { s.Current = preset with { }; Save(); }
             RefreshForm();
@@ -143,23 +152,31 @@ public partial class Main
             Label(control, label);
             return Columns((0, H(Txt(label), dot)), (-1, control)).WithHeight(50);
         }
+        combo.IsEnabled = !locked;
+        Section("投屏设置", ProfileRow("投屏方案",combo,s.Saved,()=>p with { },()=>Selected() ?? Name(),
+            SelectProfile,()=>Details(p)));
         if (a != null || draft != null)
         {
-            string note = draft != null ? (a == null ? "投屏已结束，应用更改后下次投屏时生效" : "应用后将重新投屏") :
+            string note = draft != null ? (a == null ? "投屏已结束。应用更改后，新配置将在下次投屏时生效。" : "应用后将重新投屏") :
                 a!.Recording ? "停止录制后可修改配置" : a.Busy ? "投屏正在切换…" : "修改配置后需要重新投屏";
             var button = Btn("修改配置", null, () => BeginEdit());
             button.Visibility = locked && !a!.Recording && !a.Busy ? Visibility.Visible : Visibility.Collapsed;
-            Add(Box(Columns((0, Txt(note, 13, "Green")), (-1, button)).Gap(14, 8, 12, 8), "Sel", 8, 0).Gap(b: 12));
+            Add(Box(Columns((0, Txt(note, 13, "Green")), (-1, button)).Gap(14, 8, 12, 8), "Sel", 8, 0).Gap(t: 12));
         }
-        Add(Group(Setting("配置方案", combo, x => x)));
-        Heading("视频");
-        Add(Group(
+        Heading("视频设置");
+        Grid[] fields = [
             Setting("最长边", Select(["默认", "720 px", "1024 px", "1280 px", "1600 px", "1920 px", "2560 px", "3840 px"], p.Size, v => { p.Size = v; Changed(); }), x => x.Size),
             Setting("帧率上限", Select(["默认", "24 FPS", "30 FPS", "45 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS"], p.Fps, v => { p.Fps = v; Changed(); }), x => x.Fps),
             Setting("视频码率", Select(["默认", "2 Mbps", "4 Mbps", "8 Mbps", "12 Mbps", "16 Mbps", "20 Mbps", "32 Mbps"], p.Rate, v => { p.Rate = v; Changed(); }), x => x.Rate),
-            Setting("视频编码", Select(["默认", "H.264", "H.265", "AV1"], p.Codec, v => { p.Codec = v; Changed(); }), x => x.Codec)));
-        LiveControls();
-        Heading("音频");
+            Setting("视频编码", Select(["默认", "H.264", "H.265", "AV1"], p.Codec, v => { p.Codec = v; Changed(); }), x => x.Codec)];
+        if (tier == 2)
+        {
+            foreach (var field in fields) ((ComboBox)field.Children[1]).Width = Chinese ? 140 : 116;
+            Grid Duo(int i) => Columns((0,fields[i]),(22,new Border()),(0,fields[i+1]));
+            Add(Group(Duo(0),Duo(2)));
+        }
+        else Add(Group(fields));
+        Heading("音频设置");
         Add(Group(Setting("音频转发", Switch(p.Audio, v => { p.Audio = v; Changed(); }), x => x.Audio)));
         Heading("设备控制");
         Add(Group(
@@ -168,8 +185,8 @@ public partial class Main
             Setting("保持手机唤醒", Switch(p.Awake, v => { p.Awake = v; Changed(); }), x => x.Awake, p.Control),
             Setting("显示触摸位置", Switch(p.Touch, v => { p.Touch = v; Changed(); }), x => x.Touch, p.Control),
             Setting("自动同步剪贴板", Switch(p.Clipboard, v => { p.Clipboard = v; Changed(); }), x => x.Clipboard, p.Control)));
-        if (!p.Control) Add(Txt("仅观看，无法通过电脑操作手机。", 13, "Muted").Gap(t: 8));
-        Heading("窗口");
+        if (!p.Control) Add(Txt("仅观看，无法通过电脑控制手机。", 13, "Muted").Gap(t: 8));
+        Heading("窗口设置");
         Add(Group(Setting("启动时全屏", Switch(p.Full, v => { p.Full = v; Changed(); }), x => x.Full),
             Setting("投屏窗口置顶", Switch(p.Top, v =>
             {
@@ -183,6 +200,7 @@ public partial class Main
             Add(Columns((0, new Border()), (-1, H(cancel, apply.Gap(10)))).Gap(t: 16, b: 5));
         }
         else { copy!.HorizontalAlignment = HorizontalAlignment.Right; Add(copy.Gap(t: 8)); }
+        LiveControls();
     }
     public void SyncPin(Session source, bool value)
     {
